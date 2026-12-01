@@ -1,6 +1,6 @@
 # Void Matter Online: staged implementation plan
 
-Status: **draft v0.5.** Stage 0 is built locally; **1a** and **1b** are built (gallery complete through prompts and chrome); **1c is in progress** on `#/` (fixture-driven **economy** play table — see the progress table). **Combat UI** (including the combat log) is **deferred** to a separate page, not part of the 1c table exit. **1d–1f and Stage 2 onward are not started.** This plan sequences the work in `technical-proposal.md` section 11 (phases P0 to P6) and **pulls the look and feel forward to Stage 1**, before any rules code. It is a plan, not a ruling: `design-decisions.md` stays authoritative for rules, and `technical-proposal.md` and `tooling-decisions.md` stay authoritative for architecture and stack until you accept the departures listed in section 3.
+Status: **draft v0.6.** Stage 0 is built locally; **1a** and **1b** are built (gallery complete through prompts and chrome); **1c is in progress** on `#/` (fixture-driven **economy** play table — see the progress table). **Combat UI** (including the combat log) is **deferred** to a separate page, not part of the 1c table exit. **1d–1f and Stage 2 onward are not started.** This plan sequences the work in `technical-proposal.md` section 11 (phases P0 to P6) and **pulls the look and feel forward to Stage 1**, before any rules code. It is a plan, not a ruling: `design-decisions.md` stays authoritative for rules, and `technical-proposal.md` and `tooling-decisions.md` stay authoritative for architecture and stack until you accept the departures listed in section 3.
 
 Sizes are relative (S, M, L), as in the technical proposal. No dates.
 
@@ -149,8 +149,8 @@ Build `/dev/gallery`: every visual object in the game, in every state, from fixt
 1. Choose an action (Move, Trade, Interact kind, Tactical kind, free action, Pass) — with **Tactical sub-prompt** (Attack, Evade, **Repair**; plus component kinds such as Beam Projector when legal)
 2. Yes or no reaction (Decoy Launcher, Interceptor Rig, Temporal Echo, Repulsor Grid) with its cost and the **3-for-1 exchange** offered only when the exact resource is missing
 3. Pick one of N (card, market card, mission, crew, enemy target)
-4. Pick a hex (move destination, retreat destination, Nexus Hop destination, new ship placement `REC-1`)
-5. **Orient a revealed tile** (legal rotations only, `MAP-6` and `MAP-7`)
+4. Pick a hex (move destination, retreat destination, Nexus Hop destination, new ship placement `REC-1`; entering face-down may chain to item 5 in play)
+5. **Orient a revealed tile** — **sub-prompt after uncover**, not its own action (`MAP-9`). Follows public `TileFlipped` when a ship enters face-down (Move, Evade, Graviton Warp Conduit; retreat execution `CMB-6`); legal rotations only (`MAP-6`, `MAP-7`). Listed as its own prompt `kind` for routing (`orientTile`), but UX is always **mid move/evade/retreat**, with the board showing the flipped hex and entry edge
 6. Damage choice: take cubes or discard which component (`LOT-3`), with the overflow rule hiding the cube option
 7. Assign dice among targets
 8. Choose two dice to reroll
@@ -173,6 +173,8 @@ Build `/`: the full play screen from a fixture, with a real **camera** (pan and 
 
 **Cargo vs pool (owner).** For Stage 1c, **faction pool** (spendable) appears on the **VM tracker** per seat (`INF-1`). **Ship cargo** (`LOT-5`) appears as filled hold slots on the **fleet and bot ship cards** (`cargoResourceIds` on `FleetShipView`). A dedicated player-mat layout that duplicates pool and cargo as two big stores, action tokens, set-aside rewards, and a rival cargo summary strip is **not required** for 1c exit; record the chosen pattern at **1f** sign-off (`VIS-*` cargo-vs-pool display).
 
+**Tile reveal and orient (owner).** Orientation is part of **move / uncover**, not a top-level action. The **board** carries the flip and which gate was entered; the prompt host shows rotation choices in a dock that must **not** hide that hex. Gallery item 5 is an isolated component mock; on `#/` and in **1d**, `orientTile` fixtures must include movement context (ship, entry edge, movement mode for `MAP-6` vs `MAP-7`). See `technical-proposal.md` section 9.2 (two-step reveal on the resolution stack).
+
 | Region | Contents | Notes |
 |---|---|---|
 | Board (centre) | Pointy-top hex map, SVG, camera-driven | **4-seat** from Appendix A in the fixture; **3-seat** candidates (`Q18`) not yet |
@@ -183,7 +185,7 @@ Build `/`: the full play screen from a fixture, with a real **camera** (pan and 
 | Markets drawer | Four sector markets (with the start Nexus's markets highlighted, `MAP-3`, `MAP-4`), crew, missions | **Built** (bottom drawer; Nexus tab context from viewer ship) |
 | Inspector | Hover or select any card, tile or ship for a zoomed view, with the ruling text that applies | **Hex + card + discard** built (right-click hex; inspect cards from markets/mat/fleet) |
 | Log | Combat and event log rows grouped by cause | **Deferred** — **combat screen** only (1b `CombatLog` / `CombatLogRow`; not a 1c `#/` requirement) |
-| Prompt host | The pending prompt, docked so it never hides the board region it asks about | **Not on table** (gallery mocks only) |
+| Prompt host | The pending prompt, docked so it never hides the board region it asks about | **Not on table** (gallery mocks only). **`orientTile`:** rotation controls only; flip and entry context stay on the board (see tile reveal note above) |
 
 Two deferred decisions get answered here, by looking:
 
@@ -201,7 +203,7 @@ A dev toolbar on `/` that swaps the fixture. This is what lets you see the game 
 | `setup2Seat`, `setup4Seat` | Fresh boards, everything face-down, start Nexus tiles |
 | `midGame2Seat` | Revealed tiles with chosen rotations, locked cubes, cargo and pool, upgrades installed |
 | `blockade` | An opposing ship on the Central Nexus, pinned markers, blocked actions greyed |
-| `tileOrientation` | The orientation prompt after a flip, with the legal rotations previewed |
+| `tileOrientation` | Mid-move after entering face-down: board shows `TileFlipped` + entry gate, pending `orientTile` (legal rotations); not a standalone orient action |
 | `damageChoice` | The cubes-or-component prompt, including a forced-overflow case |
 | `reactionWindow` | A Decoy Launcher reaction with the 3-for-1 exchange offered |
 | `payment3for1` | A purchase short by one resource |

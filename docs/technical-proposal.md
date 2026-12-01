@@ -526,7 +526,7 @@ I adopt the stack in `tooling-decisions.md` with **three deliberate deferrals**.
 
 Additions that follow from the engine design:
 
-- **Prompt host.** One React component renders the pending prompt by `kind`, and every prompt kind has a registered component. Prompt kinds are therefore a visible, countable UI backlog. Reaction prompts show their cost and offer the 3-for-1 exchange only when the exact resource is missing.
+- **Prompt host.** One React component renders the pending prompt by `kind`, and every prompt kind has a registered component. Prompt kinds are therefore a visible, countable UI backlog. Reaction prompts show their cost and offer the 3-for-1 exchange only when the exact resource is missing. Some kinds are **sub-prompts** in a longer resolution (notably **`orientTile`** after `TileFlipped` when a ship uncovers a hex, section 9.2); routing is still by `kind`, but on the economy table the host must not treat orientation as a separate action—the **board** shows the flipped tile and entry edge, and the dock only offers legal rotations (`MAP-6`, `MAP-7`).
 - **Director contract.** For each event type there is an animation handler returning a promise. The runner waits for the director to be idle before presenting the next *human* prompt, so the screen never asks a question about a state it has not finished showing. Speed and skip are director settings.
 - **Displayed state = fold of redacted events.** Skip means applying the remaining events immediately. A human's view of a bot's move is the same events, redacted.
 - **Rendering of cards from data.** Start with live HTML/CSS card faces (pattern 1), keep the option of a single data-driven bitmap renderer (pattern 3) if proxy handoff proves fiddly. The engine is unaffected either way.
