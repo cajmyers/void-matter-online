@@ -2,7 +2,12 @@ import { playerShips } from "@void-matter/content";
 import { describe, expect, it } from "vitest";
 import { ownerGalleryAssetCardsById } from "../fixtures/sectorAssetCards";
 import { midGame4SeatViewerFleet } from "../fixtures/scenarios/midGame4SeatFleet";
-import { deriveFleetShipStats, fleetCargoHoldSlots, formatFleetShipTabStats } from "./fleetShipStats";
+import {
+  deriveFleetShipStats,
+  fleetCargoHoldSlots,
+  formatFleetShipTabStats,
+  formatFleetShipTabStatsLines,
+} from "./fleetShipStats";
 
 describe("deriveFleetShipStats", () => {
   const corvette = playerShips.find((row) => row.id === "nomad-corvette");
@@ -35,5 +40,6 @@ describe("deriveFleetShipStats", () => {
     expect(stats.weaponCount).toBe(1);
     expect(stats.damage).toBe(1);
     expect(formatFleetShipTabStats(stats)).toBe("Spd 5 · Hull 1/1 · Crg 1/2 · Crew 1/1 · Wpn 1");
+    expect(formatFleetShipTabStatsLines(stats)).toEqual(["Spd 5 · Hull 1/1 · Crg 1/2", "Crew 1/1 · Wpn 1"]);
   });
 });

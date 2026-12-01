@@ -96,13 +96,21 @@ export function deriveFleetShipStats(
   };
 }
 
-/** One-line stat ribbon for fleet dock tabs. */
-export function formatFleetShipTabStats(stats: FleetShipStatsSummary): string {
-  return [
+/** Two-line stat ribbon for fleet dock tabs (fits `--fleet-dock-row-height`). */
+export function formatFleetShipTabStatsLines(stats: FleetShipStatsSummary): readonly [string, string] {
+  const line1 = [
     `Spd ${stats.speed}`,
     `Hull ${formatFilledCapacity(stats.damage, stats.hull)}`,
     `Crg ${formatFilledCapacity(stats.cargoAssigned, stats.cargo)}`,
+  ].join(" · ");
+  const line2 = [
     `Crew ${formatFilledCapacity(stats.crewAssigned, stats.crewSlots)}`,
     `Wpn ${stats.weaponCount}`,
   ].join(" · ");
+  return [line1, line2];
+}
+
+/** Full stats for aria labels (single phrase). */
+export function formatFleetShipTabStats(stats: FleetShipStatsSummary): string {
+  return formatFleetShipTabStatsLines(stats).join(" · ");
 }

@@ -60,14 +60,15 @@
   max-width: 100%;
 }
 
-.shipGroup :global(.tabTitle) {
+.shipTabTitle {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
+  font-weight: 700;
+  color: var(--palette-text-primary);
 }
 
 .shipGroup :global(.tabDetail) {
-  overflow: hidden;
   max-width: 100%;
 }

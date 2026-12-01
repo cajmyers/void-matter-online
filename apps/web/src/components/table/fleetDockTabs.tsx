@@ -31,7 +31,7 @@ export function buildFleetDockTabs(
     shortLabel: ship.displayName,
     ariaLabel: [ship.displayName, stats ? formatFleetShipTabStats(stats) : ""].filter(Boolean).join(". "),
     rim: shipRim,
-    tabDetail: <FleetShipTabDetail stats={stats} truncate />,
+    tabDetail: <FleetShipTabDetail stats={stats} />,
     tabAside: (
       <FleetShipTabActions ship={ship} crewById={crewById} map={map} shipsOnMap={shipsOnMap} ownerSeat={seat} />
     ),

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { ZoneTabDockTab } from "../game/ZoneTabDock";
 import tabRailStyles from "../game/ZoneTabRail.module.css";
+import shipRailStyles from "./FleetDockShipRail.module.css";
 
 export function FleetDockShipCluster({
   tab,
@@ -52,7 +53,7 @@ export function FleetDockShipCluster({
         onClick={selectable ? onSelect : undefined}
       >
         <span className={tabRailStyles.tabStack}>
-          <span className={tabRailStyles.tabTitle}>{tab.shortLabel}</span>
+          <span className={`${tabRailStyles.tabTitle} ${shipRailStyles.shipTabTitle}`}>{tab.shortLabel}</span>
           {tab.tabDetail ? <span className={tabRailStyles.tabDetail}>{tab.tabDetail}</span> : null}
         </span>
       </button>

@@ -1,18 +1,17 @@
-import { formatFleetShipTabStats, type FleetShipStatsSummary } from "../../view/fleetShipStats";
+import { formatFleetShipTabStatsLines, type FleetShipStatsSummary } from "../../view/fleetShipStats";
 import { Typography } from "../Typography/Typography";
 import styles from "./FleetShipTabStatLine.module.css";
 
-export function FleetShipTabStatLine({
-  stats,
-  truncate = false,
-}: {
-  readonly stats: FleetShipStatsSummary;
-  readonly truncate?: boolean;
-}) {
-  const className = [styles.line, truncate ? styles.truncate : ""].filter(Boolean).join(" ");
+export function FleetShipTabStatLine({ stats }: { readonly stats: FleetShipStatsSummary }) {
+  const [line1, line2] = formatFleetShipTabStatsLines(stats);
   return (
-    <Typography variant="caption" className={className}>
-      {formatFleetShipTabStats(stats)}
-    </Typography>
+    <span className={styles.stack}>
+      <Typography variant="caption" className={styles.line}>
+        {line1}
+      </Typography>
+      <Typography variant="caption" className={styles.line}>
+        {line2}
+      </Typography>
+    </span>
   );
 }
