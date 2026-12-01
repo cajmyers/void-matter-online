@@ -1,4 +1,9 @@
-import { useId, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import {
+  useId,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { seatShapePath } from "../game/SeatMark";
 import interactIcon from "../../assets/icons/actions/interact.png";
 import { resourceArt } from "../game/resourceArt";
@@ -68,6 +73,11 @@ export interface HexTileBodyProps {
   /** Nexus only: six outer-edge strokes from sector market colours (`MAP-4`). */
   readonly nexusRimEdgeColours?: readonly string[];
   readonly onContextMenu?: (event: ReactMouseEvent<SVGGElement>) => void;
+  /** Move picking: grey non-target tiles on the play table. */
+  readonly dimmed?: boolean;
+  /** Legal Move destination (`MAP-5`). */
+  readonly moveReachable?: boolean;
+  readonly onPickHex?: (event: ReactMouseEvent<SVGGElement>) => void;
 }
 
 const tileClass: Readonly<Record<TileKind, string>> = {
@@ -392,6 +402,9 @@ export function HexTileBody(props: HexTileBodyProps) {
     detailArt,
     nexusRimEdgeColours,
     onContextMenu,
+    dimmed = false,
+    moveReachable = false,
+    onPickHex,
   } = props;
   const hexArtClipId = useId();
   const corners = hexCorners(size);
@@ -428,11 +441,22 @@ export function HexTileBody(props: HexTileBodyProps) {
         interactive ? styles.interactive : undefined,
         hovered ? styles.hovered : undefined,
         selected ? styles.selected : undefined,
+        dimmed ? styles.dimmed : undefined,
+        moveReachable ? styles.moveReachable : undefined,
       ]
         .filter(Boolean)
         .join(" ")}
       style={tileStyle}
       onContextMenu={onContextMenu}
+      onPointerDown={
+        moveReachable && onPickHex
+          ? (event) => {
+              if (event.button !== 0) return;
+              event.stopPropagation();
+              onPickHex(event);
+            }
+          : undefined
+      }
     >
       {showTileTooltip ? <title>{title}</title> : null}
       <polygon points={pointsAttribute(corners)} className={`${styles.body} ${tileClass[kind]}`} />
@@ -636,8 +660,12 @@ export interface ShipBadgeProps {
   readonly pinned?: boolean;
   readonly selected?: boolean;
   readonly hovered?: boolean;
+  readonly dimmed?: boolean;
   /** When false, pan and hex inspect pass through the badge (play table). */
   readonly pointerEvents?: boolean;
+  readonly onPointerEnter?: () => void;
+  readonly onPointerLeave?: () => void;
+  readonly onPointerUp?: (event: ReactPointerEvent<SVGGElement>) => void;
 }
 
 /** A ship on the board: the seat colour and the seat shape (never colour alone), with an engine trail. */
@@ -649,21 +677,38 @@ export function ShipBadge({
   pinned = false,
   selected = false,
   hovered = false,
+  dimmed = false,
   pointerEvents = true,
+  onPointerEnter,
+  onPointerLeave,
+  onPointerUp,
 }: ShipBadgeProps) {
   const radius = size * 0.2;
   const trail = radius * 4.4;
   const glow = { "--ship": `var(--game-seat-${seat})` } as CSSProperties;
   const style = { ...glow, pointerEvents: pointerEvents ? undefined : "none" } as CSSProperties;
+  const className = [
+    styles.ship,
+    pointerEvents && (onPointerEnter || onPointerUp) ? styles.shipInteractive : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <g transform={`translate(${x} ${y})`} style={style} className={styles.ship}>
+    <g
+      transform={`translate(${x} ${y})`}
+      style={style}
+      opacity={dimmed ? 0.35 : undefined}
+      className={className}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onPointerUp={onPointerUp}
+    >
       <title>{`Ship, seat ${seat}${pinned ? ", pinned" : ""}${selected ? ", selected" : ""}`}</title>
       <g transform="rotate(-25)">
         <polygon points={`0,${-radius * 0.55} ${-trail},0 0,${radius * 0.55}`} fill={`url(#vm-trail-${seat})`} />
       </g>
       {pinned ? <circle r={radius + 5} className={styles.pinned} /> : null}
-      {hovered ? <circle r={radius + 4} className={styles.hoverRing} /> : null}
-      {selected ? <circle r={radius + 7} className={styles.selectRing} /> : null}
+      {selected || hovered ? <circle r={radius + 7} className={styles.selectRing} /> : null}
       <circle r={radius} style={{ fill: `var(--game-seat-${seat})` }} className={styles.shipDisc} />
       <g transform={`translate(${-radius * 0.62} ${-radius * 0.62}) scale(${(radius * 1.24) / 24})`}>
         <path d={seatShapePath(seat)} style={{ fill: `var(--game-seat-${seat}-contrast)` }} />

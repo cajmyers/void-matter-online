@@ -1,8 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 import type { ZoneTabDockTab } from "../game/ZoneTabDock";
 import { galleryCrewCardsById } from "../../fixtures/zoneFixtures";
+import type { ActionTokenKind } from "../game/resources";
 import type { ViewerFleetView } from "../../view/fleetView";
+import type { MapHexView, ShipOnMapView } from "../../view/mapView";
 import type { TableCardInspectTarget } from "../../view/marketCardInspect";
 import { buildFleetDockTabs, defaultFleetDockTab } from "./fleetDockTabs";
 import { FleetDockShipRail } from "./FleetDockShipRail";
@@ -12,6 +22,7 @@ import styles from "./TableFleetDock.module.css";
 
 export function TableFleetDock({
   fleet,
+  selectedShipInstanceId = null,
   overlayHostRef,
   onActiveShip,
   onInspectCard,
@@ -21,8 +32,20 @@ export function TableFleetDock({
   undoLocked,
   onPass,
   onUndo,
+  onActionTokenPress,
+  onGeneralActionPress,
+  onHoverShip,
+  tradeDisabled = false,
+  interactDisabled = false,
+  tacticalDisabled = false,
+  selectableShipInstanceIds,
+  map,
+  shipsOnMap,
 }: {
   readonly fleet: ViewerFleetView;
+  readonly map: readonly MapHexView[];
+  readonly shipsOnMap: readonly ShipOnMapView[];
+  readonly selectedShipInstanceId?: string | null;
   readonly overlayHostRef: RefObject<HTMLElement | null>;
   readonly onActiveShip: (instanceId: string) => void;
   readonly onInspectCard?: (target: TableCardInspectTarget) => void;
@@ -33,6 +56,13 @@ export function TableFleetDock({
   readonly undoLocked?: boolean;
   readonly onPass?: () => void;
   readonly onUndo?: () => void;
+  readonly onActionTokenPress?: (kind: ActionTokenKind, shipInstanceId: string) => void;
+  readonly onGeneralActionPress?: (kind: ActionTokenKind) => void;
+  readonly onHoverShip?: (instanceId: string | null) => void;
+  readonly tradeDisabled?: boolean;
+  readonly interactDisabled?: boolean;
+  readonly tacticalDisabled?: boolean;
+  readonly selectableShipInstanceIds?: ReadonlySet<string> | null;
 }) {
   const barRef = useRef<HTMLElement>(null);
   const defaultTabId = defaultFleetDockTab(fleet);
@@ -43,11 +73,63 @@ export function TableFleetDock({
       buildFleetDockTabs(
         fleet,
         galleryCrewCardsById,
+        map,
+        shipsOnMap,
         onInspectCard,
         onActiveShip,
-        activeTabId,
+        selectedShipInstanceId ?? activeTabId,
+        onHoverShip,
       ),
-    [activeTabId, fleet, onActiveShip, onInspectCard],
+    [activeTabId, fleet, map, onActiveShip, onHoverShip, onInspectCard, selectedShipInstanceId, shipsOnMap],
+  );
+
+  useEffect(() => {
+    if (selectedShipInstanceId) {
+      setActiveTabId(selectedShipInstanceId);
+    }
+  }, [selectedShipInstanceId]);
+
+  const onTabHover = useCallback(
+    (tabId: string) => {
+      onHoverShip?.(tabId);
+    },
+    [onHoverShip],
+  );
+
+  const onTabHoverEnd = useCallback(() => {
+    onHoverShip?.(null);
+  }, [onHoverShip]);
+
+  const onFleetDockClick = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      if (!onActionTokenPress) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      if (target.closest("[data-fleet-general-actions]")) {
+        return;
+      }
+      const button = target.closest<HTMLButtonElement>("button[data-fleet-action-token]");
+      if (!button || button.disabled) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      const kind = button.dataset.fleetActionToken as ActionTokenKind | undefined;
+      const shipId = button.dataset.fleetActionShip;
+      if (!kind) {
+        return;
+      }
+      if (shipId) {
+        onActionTokenPress(kind, shipId);
+        return;
+      }
+      onGeneralActionPress?.(kind);
+    },
+    [onActionTokenPress, onGeneralActionPress],
   );
   const panelRef = useRef<HTMLDivElement>(null);
   const ignoreCloseUntil = useRef(0);
@@ -63,10 +145,13 @@ export function TableFleetDock({
       onRequestClosePeer?.();
       ignoreCloseUntil.current = performance.now() + 250;
       setActiveTabId(tabId);
+      if (selectableShipInstanceIds && !selectableShipInstanceIds.has(tabId)) {
+        return;
+      }
       onActiveShip(tabId);
       setFleetOpen(true);
     },
-    [activeTabId, fleetOpen, onActiveShip, onRequestClosePeer],
+    [activeTabId, fleetOpen, onActiveShip, onRequestClosePeer, selectableShipInstanceIds],
   );
 
   useEffect(() => {
@@ -123,14 +208,27 @@ export function TableFleetDock({
       className={styles.bar}
       data-table-fleet-dock="true"
       aria-label="Your fleet"
+      onClickCapture={onFleetDockClick}
     >
       <div className={styles.navRow}>
         <FleetDockShipRail
           tabs={tabs}
           activeTabId={activeTabId}
           fleetOpen={fleetOpen}
+          selectedShipInstanceId={selectedShipInstanceId}
+          selectableShipInstanceIds={selectableShipInstanceIds}
           onTabSelect={onTabSelect}
-          generalActions={<FleetGeneralActionTokens tokens={fleet.generalActionTokens} />}
+          onTabHover={onHoverShip ? onTabHover : undefined}
+          onTabHoverEnd={onHoverShip ? onTabHoverEnd : undefined}
+          generalActions={
+            <FleetGeneralActionTokens
+              tokens={fleet.generalActionTokens}
+              tradeDisabled={tradeDisabled}
+              interactDisabled={interactDisabled}
+              tacticalDisabled={tacticalDisabled}
+              onGeneralActionPress={onGeneralActionPress}
+            />
+          }
           turnControls={
             showTurnControls ? (
               <FleetTurnControls fleet={fleet} undoLocked={undoLocked} onPass={onPass} onUndo={onUndo} />

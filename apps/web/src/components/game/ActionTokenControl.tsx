@@ -11,6 +11,7 @@ export function ActionTokenControl({
   scope,
   onPress,
   dock = false,
+  shipInstanceId,
 }: {
   readonly kind: ActionTokenKind;
   readonly exhausted?: boolean;
@@ -20,6 +21,7 @@ export function ActionTokenControl({
   readonly onPress?: () => void;
   /** Slightly stronger chrome for the fleet dock bar. */
   readonly dock?: boolean;
+  readonly shipInstanceId?: string;
 }) {
   const disabled = Boolean(exhausted);
   const ariaLabel = actionTokenAriaLabel(kind, disabled, { officer, scope });
@@ -31,9 +33,20 @@ export function ActionTokenControl({
       disabled={disabled}
       aria-label={ariaLabel}
       title={ariaLabel}
+      {...(!disabled && scope === "fleet"
+        ? {
+            "data-fleet-action-token": kind,
+            ...(shipInstanceId ? { "data-fleet-action-ship": shipInstanceId } : {}),
+          }
+        : !disabled && shipInstanceId
+          ? {
+              "data-fleet-action-token": kind,
+              "data-fleet-action-ship": shipInstanceId,
+            }
+          : {})}
       onClick={(event) => {
         event.stopPropagation();
-        onPress?.();
+        if (!disabled) onPress?.();
       }}
     >
       <ActionToken kind={kind} exhausted={exhausted} officer={officer} size={size} decorative />

@@ -16,7 +16,7 @@ export interface PayCostPromptProps {
 /** 9 — Pay a cost; 3-for-1 when exact resources are missing. */
 export function PayCostPrompt({ headline, lead, payments, exchange }: PayCostPromptProps) {
   return (
-    <PromptShell title="Pay cost" headline={headline} lead={lead}>
+    <PromptShell fitContent title="Pay cost" headline={headline} lead={lead}>
       <div className={shared.costRow}>
         <Typography variant="caption">Pay</Typography>
         {payments.map(({ resource, count }) => (

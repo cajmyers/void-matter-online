@@ -49,6 +49,7 @@ export function PickHexPrompt({ title, headline, lead, mode }: PickHexPromptProp
 
   return (
     <PromptShell
+      fitContent
       title={title}
       headline={headline}
       lead={lead ?? `Choose a legal hex for ${modeTitles[mode].toLowerCase()}. Illegal hexes are omitted by the engine.`}

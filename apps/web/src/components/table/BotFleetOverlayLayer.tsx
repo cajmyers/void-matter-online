@@ -15,6 +15,7 @@ export function BotFleetOverlayLayer({
   openStamp,
   selectedShipInstanceId,
   onSelectShip,
+  onHoverShip,
 }: {
   readonly rival: RivalStripView | undefined;
   readonly overlayHostRef: RefObject<HTMLElement | null>;
@@ -25,6 +26,7 @@ export function BotFleetOverlayLayer({
   readonly openStamp: number;
   readonly selectedShipInstanceId?: string;
   readonly onSelectShip: (instanceId: string) => void;
+  readonly onHoverShip?: (instanceId: string | null) => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const overlayHost = overlayHostRef.current;
@@ -88,6 +90,8 @@ export function BotFleetOverlayLayer({
               onInspectCard={onInspectCard}
               highlighted={ship.instanceId === selectedShipInstanceId}
               onHighlight={() => onSelectShip(ship.instanceId)}
+              onBoardHover={onHoverShip ? () => onHoverShip(ship.instanceId) : undefined}
+              onBoardHoverEnd={onHoverShip ? () => onHoverShip(null) : undefined}
             />
           ))}
         </div>

@@ -1,6 +1,4 @@
 import { Button } from "../Button/Button";
-import { ActionToken } from "../game/ActionToken";
-import { Typography } from "../Typography/Typography";
 import { PromptShell } from "./PromptShell";
 import shared from "./promptShared.module.css";
 
@@ -20,15 +18,7 @@ export function ChooseTacticalKindPrompt({
   kinds = defaultTacticalKinds,
 }: ChooseTacticalKindPromptProps) {
   return (
-    <PromptShell
-      title="Tactical action"
-      headline={`${shipName}: tactical action`}
-      lead="Exhaust your Tactical token, then pick the kind. Repair is a tactical action, not a separate top-level turn choice."
-    >
-      <div className={shared.actionRow}>
-        <ActionToken kind="tactical" size={36} exhausted />
-        <Typography variant="caption">Token spent — choose kind</Typography>
-      </div>
+    <PromptShell fitContent title="Tactical action" headline={`${shipName}: choose action`}>
       <div className={shared.actionsStacked}>
         {kinds.map((kind) => (
           <Button key={kind} type="button" variant="outlined">

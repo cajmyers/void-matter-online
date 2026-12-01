@@ -78,15 +78,3 @@
   background: color-mix(in srgb, var(--palette-background-elevated) 88%, transparent);
   backdrop-filter: blur(8px);
 }
-
-.hint {
-  position: absolute;
-  bottom: var(--spacing-1);
-  right: var(--spacing-2);
-  z-index: var(--z-index-hud);
-  padding: var(--spacing-0-5) var(--spacing-1);
-  border-radius: var(--shape-border-radius-sm);
-  background: color-mix(in srgb, var(--palette-background-elevated) 75%, transparent);
-  color: var(--palette-text-secondary);
-  pointer-events: none;
-}

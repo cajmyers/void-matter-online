@@ -4,6 +4,11 @@
   box-shadow: var(--panel-shadow), var(--glow-primary);
 }
 
+.fitContent {
+  width: max-content;
+  max-width: min(calc(100vw - var(--spacing-4)), 28rem);
+}
+
 .headline {
   color: var(--palette-text-primary);
 }

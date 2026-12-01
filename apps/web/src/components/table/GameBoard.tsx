@@ -3,6 +3,7 @@ import { axialKey, axialToPixel } from "../hex/hexGeometry";
 import { HexGates, HexTileBody, ShipBadge } from "../hex/HexTile";
 import figureStyles from "../hex/HexTileFigure.module.css";
 import { hexTileSizeBoard } from "../hex/hexTileSizes";
+import type { SeatNumber } from "../game/resources";
 import type { GameView } from "../../view/gameView";
 import { mapTileViewToBody } from "../../view/mapHexPresentation";
 import type { MapHexView } from "../../view/mapView";
@@ -14,8 +15,17 @@ export interface GameBoardProps {
   readonly view: Pick<GameView, "map" | "ships" | "seatCount">;
   readonly hexSize?: number;
   readonly inspectedHex?: { readonly q: number; readonly r: number };
-  readonly selectedShipInstanceId?: string;
+  readonly hoveredShipInstanceId?: string | null;
+  readonly selectedShipInstanceId?: string | null;
+  readonly viewerSeat?: SeatNumber;
+  readonly onShipHover?: (instanceId: string | null) => void;
+  readonly onShipSelect?: (instanceId: string) => void;
+  readonly selectableShipInstanceIds?: ReadonlySet<string> | null;
   readonly onInspectHex?: (hex: MapHexView, event: ReactMouseEvent<SVGGElement>) => void;
+  readonly moveDestinationKeys?: ReadonlySet<string>;
+  readonly moveDestinationHex?: { readonly q: number; readonly r: number };
+  readonly onPickMoveDestination?: (hex: MapHexView) => void;
+  readonly tradeFocusKeys?: ReadonlySet<string>;
 }
 
 /** SVG hex map from a `GameView` map slice. Parent must render `<HexDefs />` once on the page. */
@@ -23,9 +33,20 @@ function GameBoardInner({
   view,
   hexSize = hexTileSizeBoard,
   inspectedHex,
+  hoveredShipInstanceId,
   selectedShipInstanceId,
+  viewerSeat,
+  onShipHover,
+  onShipSelect,
+  selectableShipInstanceIds,
   onInspectHex,
+  moveDestinationKeys,
+  moveDestinationHex,
+  onPickMoveDestination,
+  tradeFocusKeys,
 }: GameBoardProps) {
+  const movePickActive = moveDestinationKeys !== undefined && moveDestinationKeys.size > 0;
+  const tradePickActive = tradeFocusKeys !== undefined && tradeFocusKeys.size > 0;
   const { zoom, interactiveZoom } = useBoardCamera();
   const rasterDpr = boardRasterDpr();
   const layoutZoom = boardRasterZoomScale(zoom, interactiveZoom);
@@ -72,10 +93,18 @@ function GameBoardInner({
       aria-label="Void Matter game board"
     >
       {placed.map(({ hex, centre, body, nexusRim }) => {
+        const key = axialKey(hex.q, hex.r);
         const inspected = inspectedHex?.q === hex.q && inspectedHex?.r === hex.r;
+        const moveReachable = Boolean(movePickActive && moveDestinationKeys?.has(key));
+        const tradeFocused = Boolean(tradePickActive && tradeFocusKeys?.has(key));
+        const moveSelected =
+          moveDestinationHex?.q === hex.q && moveDestinationHex?.r === hex.r;
+        const dimmed =
+          (movePickActive && !moveReachable && !moveSelected) ||
+          (tradePickActive && !tradeFocused);
         return (
           <HexTileBody
-            key={axialKey(hex.q, hex.r)}
+            key={key}
             x={centre.x}
             y={centre.y}
             size={hexSize}
@@ -89,27 +118,60 @@ function GameBoardInner({
                   }
                 : undefined
             }
+            onPickHex={
+              moveReachable && onPickMoveDestination
+                ? () => {
+                    onPickMoveDestination(hex);
+                  }
+                : undefined
+            }
             {...body}
             {...(nexusRim ? { nexusRimEdgeColours: nexusRim } : {})}
-            selected={inspected || Boolean(body.selected)}
+            selected={inspected || moveSelected || Boolean(body.selected)}
+            dimmed={dimmed}
+            moveReachable={moveReachable || tradeFocused}
           />
         );
       })}
-      {placed.map(({ hex, centre, gates }) => (
-        <HexGates
-          key={`gates-${axialKey(hex.q, hex.r)}`}
-          x={centre.x}
-          y={centre.y}
-          size={hexSize}
-          q={hex.q}
-          r={hex.r}
-          gates={gates}
-          gatesByTile={gatesByTile}
-        />
-      ))}
+      {placed.map(({ hex, centre, gates }) => {
+        const key = axialKey(hex.q, hex.r);
+        const moveReachable = Boolean(movePickActive && moveDestinationKeys?.has(key));
+        const tradeFocused = Boolean(tradePickActive && tradeFocusKeys?.has(key));
+        const moveSelected =
+          moveDestinationHex?.q === hex.q && moveDestinationHex?.r === hex.r;
+        const dimmed =
+          (movePickActive && !moveReachable && !moveSelected) ||
+          (tradePickActive && !tradeFocused);
+        return (
+          <g key={`gates-${key}`} opacity={dimmed ? 0.32 : 1}>
+            <HexGates
+              x={centre.x}
+              y={centre.y}
+              size={hexSize}
+              q={hex.q}
+              r={hex.r}
+              gates={gates}
+              gatesByTile={gatesByTile}
+            />
+          </g>
+        );
+      })}
       {shipsOnBoard.map((ship) => {
         const centre = axialToPixel(ship.q, ship.r, hexSize);
         const lanePx = shipLanePixelOffset(ship.laneUnit, hexSize);
+        const viewerShip =
+          viewerSeat !== undefined &&
+          ship.seat === viewerSeat &&
+          ship.instanceId !== undefined;
+        const selectable =
+          !viewerShip ||
+          !ship.instanceId ||
+          selectableShipInstanceIds === undefined ||
+          selectableShipInstanceIds === null ||
+          selectableShipInstanceIds.has(ship.instanceId);
+        const interactive = Boolean(
+          ship.instanceId && (onShipHover || (viewerShip && onShipSelect && selectable)),
+        );
         return (
           <ShipBadge
             key={`${ship.instanceId ?? ship.seat}-${ship.q},${ship.r}-${ship.laneUnit}`}
@@ -118,13 +180,32 @@ function GameBoardInner({
             size={hexSize}
             seat={ship.seat}
             pinned={ship.pinned}
-            selected={
-              selectedShipInstanceId !== undefined
-                ? ship.instanceId === selectedShipInstanceId
-                : Boolean(ship.selected)
+            selected={Boolean(
+              viewerShip && selectedShipInstanceId != null && ship.instanceId === selectedShipInstanceId,
+            )}
+            hovered={Boolean(
+              ship.hovered ||
+                (hoveredShipInstanceId != null && ship.instanceId === hoveredShipInstanceId),
+            )}
+            dimmed={Boolean(
+              viewerShip &&
+                ship.instanceId &&
+                selectableShipInstanceIds != null &&
+                !selectableShipInstanceIds.has(ship.instanceId),
+            )}
+            pointerEvents={interactive}
+            onPointerEnter={
+              ship.instanceId && onShipHover ? () => onShipHover(ship.instanceId!) : undefined
             }
-            hovered={ship.hovered}
-            pointerEvents={false}
+            onPointerLeave={onShipHover ? () => onShipHover(null) : undefined}
+            onPointerUp={
+              viewerShip && ship.instanceId && onShipSelect
+                ? (event) => {
+                    event.stopPropagation();
+                    onShipSelect(ship.instanceId!);
+                  }
+                : undefined
+            }
           />
         );
       })}

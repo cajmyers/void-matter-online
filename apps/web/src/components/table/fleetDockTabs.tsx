@@ -3,6 +3,7 @@ import type { GalleryCrewCard } from "../../fixtures/crewCardFixtures";
 import { ownerGalleryAssetCardsById } from "../../fixtures/sectorAssetCards";
 import { deriveFleetShipStats, formatFleetShipTabStats } from "../../view/fleetShipStats";
 import type { ViewerFleetView } from "../../view/fleetView";
+import type { MapHexView, ShipOnMapView } from "../../view/mapView";
 import type { TableCardInspectTarget } from "../../view/marketCardInspect";
 import type { ZoneTabDockTab } from "../game/ZoneTabDock";
 import { FleetShipInfoBox } from "./FleetShipInfoBox";
@@ -14,10 +15,14 @@ const shipRim = "var(--game-ship-rim)";
 export function buildFleetDockTabs(
   fleet: ViewerFleetView,
   crewById: Readonly<Record<string, GalleryCrewCard>>,
+  map: readonly MapHexView[],
+  shipsOnMap: readonly ShipOnMapView[],
   onInspectCard?: (target: TableCardInspectTarget) => void,
   onHighlightShip?: (instanceId: string) => void,
   highlightedShipInstanceId?: string,
+  onHoverShip?: (instanceId: string | null) => void,
 ): readonly ZoneTabDockTab[] {
+  const seat = fleet.seat;
   return fleet.ships.map((ship) => {
     const catalogue = playerShips.find((row) => row.id === ship.shipCatalogueId);
     const stats = catalogue ? deriveFleetShipStats(catalogue, ship, ownerGalleryAssetCardsById) : undefined;
@@ -27,7 +32,9 @@ export function buildFleetDockTabs(
     ariaLabel: [ship.displayName, stats ? formatFleetShipTabStats(stats) : ""].filter(Boolean).join(". "),
     rim: shipRim,
     tabDetail: <FleetShipTabDetail stats={stats} truncate />,
-    tabAside: <FleetShipTabActions ship={ship} crewById={crewById} />,
+    tabAside: (
+      <FleetShipTabActions ship={ship} crewById={crewById} map={map} shipsOnMap={shipsOnMap} ownerSeat={seat} />
+    ),
     panel: (
       <FleetShipInfoBox
         ship={ship}
@@ -36,6 +43,8 @@ export function buildFleetDockTabs(
         onInspectCard={onInspectCard}
         highlighted={highlightedShipInstanceId !== undefined && highlightedShipInstanceId === ship.instanceId}
         onHighlight={onHighlightShip ? () => onHighlightShip(ship.instanceId) : undefined}
+        onBoardHover={onHoverShip ? () => onHoverShip(ship.instanceId) : undefined}
+        onBoardHoverEnd={onHoverShip ? () => onHoverShip(null) : undefined}
       />
     ),
   };

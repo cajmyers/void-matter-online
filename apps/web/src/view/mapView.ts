@@ -28,6 +28,11 @@ export interface ShipOnMapView {
   readonly q: number;
   readonly r: number;
   readonly seat: SeatNumber;
+  /**
+   * Enemy faction ship (Iron, Prism, Swarm, …). Opposes every player seat for block / pin /
+   * combat (`design-decisions.md` restrictions by opposing ships).
+   */
+  readonly enemyFactionId?: string;
   /** Links map badge to `FleetShipView.instanceId` on the fleet panel. */
   readonly instanceId?: string;
   /** Lateral lane within a hex: −1 left, +1 right (scaled by hex size in `GameBoard`). */

@@ -32,6 +32,10 @@ function anomaly(name: string) {
   };
 }
 
+export function mapHexTitle(hex: MapHexView): string {
+  return mapTileViewToBody(hex.tile).title;
+}
+
 /** Map slice → `HexTileBody` props (no layout coordinates). */
 export function mapTileViewToBody(tile: MapHexView["tile"]): Omit<HexTileBodyProps, "x" | "y" | "size"> {
   switch (tile.kind) {

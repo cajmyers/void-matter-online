@@ -7,6 +7,11 @@ const labels: Readonly<Record<ActionTokenKind, string>> = {
   tactical: "Tactical",
 };
 
+const tokenPurpose: Partial<Readonly<Record<ActionTokenKind, string>>> = {
+  trade: "harvest and deliver cargo",
+  interact: "Nexus and tile effects — buy cards at a Nexus",
+};
+
 export function actionTokenAriaLabel(
   kind: ActionTokenKind,
   exhausted: boolean,
@@ -14,7 +19,9 @@ export function actionTokenAriaLabel(
 ): string {
   const scope = options?.scope ? ` ${options.scope}` : "";
   const officer = options?.officer ? ", officer" : "";
-  return `${labels[kind]}${scope} token, ${exhausted ? "exhausted" : "ready"}${officer}`;
+  const purpose = tokenPurpose[kind];
+  const label = purpose ? `${labels[kind]}, ${purpose}` : labels[kind];
+  return `${label}${scope} token, ${exhausted ? "exhausted" : "ready"}${officer}`;
 }
 
 export function actionTokenTitle(
@@ -23,5 +30,7 @@ export function actionTokenTitle(
   options?: { readonly officer?: boolean },
 ): string {
   const officer = options?.officer ? " (officer, one ship only)" : "";
-  return `${labels[kind]}: ${exhausted ? "exhausted" : "ready"}${officer}`;
+  const purpose = tokenPurpose[kind];
+  const label = purpose ? `${labels[kind]} (${purpose})` : labels[kind];
+  return `${label}: ${exhausted ? "exhausted" : "ready"}${officer}`;
 }

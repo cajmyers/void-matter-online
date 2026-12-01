@@ -9,19 +9,25 @@ export function FleetDockShipRail({
   tabs,
   activeTabId,
   fleetOpen,
+  selectedShipInstanceId,
+  selectableShipInstanceIds,
   onTabSelect,
+  onTabHover,
+  onTabHoverEnd,
   generalActions,
   turnControls,
 }: {
   readonly tabs: readonly ZoneTabDockTab[];
   readonly activeTabId: string;
   readonly fleetOpen: boolean;
+  readonly selectedShipInstanceId?: string | null;
+  readonly selectableShipInstanceIds?: ReadonlySet<string> | null;
   readonly onTabSelect: (tabId: string) => void;
+  readonly onTabHover?: (tabId: string) => void;
+  readonly onTabHoverEnd?: () => void;
   readonly generalActions?: ReactNode;
   readonly turnControls?: ReactNode;
 }) {
-  const selectedId = fleetOpen ? activeTabId : "";
-
   const showTrail = turnControls !== undefined;
 
   return (
@@ -31,8 +37,15 @@ export function FleetDockShipRail({
           <Fragment key={tab.id}>
             <FleetDockShipCluster
               tab={tab}
-              selected={tab.id === selectedId}
+              selected={tab.id === selectedShipInstanceId}
+              selectable={
+                selectableShipInstanceIds === undefined ||
+                selectableShipInstanceIds === null ||
+                selectableShipInstanceIds.has(tab.id)
+              }
               onSelect={() => onTabSelect(tab.id)}
+              onHover={onTabHover ? () => onTabHover(tab.id) : undefined}
+              onHoverEnd={onTabHoverEnd}
               className={styles.shipGroup}
             />
             {index < tabs.length - 1 ? <DockVerticalSeparator compact /> : null}

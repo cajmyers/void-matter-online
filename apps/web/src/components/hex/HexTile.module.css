@@ -140,6 +140,10 @@
   filter: drop-shadow(0 0 4px var(--ship));
 }
 
+.shipInteractive {
+  cursor: pointer;
+}
+
 .shipDisc {
   stroke: var(--palette-background-default);
   stroke-width: 2;
@@ -185,6 +189,34 @@
   stroke: var(--game-state-selected);
   stroke-width: 3.4;
   filter: drop-shadow(0 0 6px var(--game-state-selected));
+}
+
+.dimmed {
+  opacity: 0.32;
+  filter: saturate(0.25);
+}
+
+.dimmed .body {
+  pointer-events: none;
+}
+
+.moveReachable {
+  cursor: pointer;
+}
+
+.moveReachable:not(.selected) .rim {
+  stroke: var(--game-action-move);
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--game-action-move) 80%, transparent));
+}
+
+.moveReachable:not(.selected) .body {
+  filter: brightness(1.12) saturate(1.15);
+}
+
+.interactive.moveReachable:hover:not(.selected) .rim {
+  stroke: var(--game-action-move);
+  stroke-width: 3.2;
 }
 
 .nexusMarketRimEdge {

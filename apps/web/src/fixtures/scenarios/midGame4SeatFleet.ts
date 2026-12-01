@@ -6,7 +6,7 @@ export const midGame4SeatViewerFleet: ViewerFleetView = {
   selectedInstanceId: "seat1-corvette-a",
   generalActionTokens: [
     { kind: "trade" },
-    { kind: "interact", exhausted: true },
+    { kind: "interact" },
     { kind: "tactical" },
   ],
   ships: [
@@ -37,7 +37,7 @@ export const midGame4SeatViewerFleet: ViewerFleetView = {
       displayName: "Corvette C",
       damage: 0,
       installedComponentIds: ["side-mounted-laser", "pneumatic-ram-loader"],
-      crewCatalogueIds: ["merchant"],
+      crewCatalogueIds: ["scout"],
       cargoResourceIds: ["qp", "tc"],
       mapPosition: { q: -1, r: 0 },
     },

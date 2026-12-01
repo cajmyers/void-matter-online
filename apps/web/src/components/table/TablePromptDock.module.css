@@ -1,0 +1,25 @@
+.root {
+  position: absolute;
+  right: var(--spacing-2);
+  bottom: var(--spacing-2);
+  z-index: calc(var(--z-index-hud) + 22);
+  display: flex;
+  justify-content: flex-end;
+  width: max-content;
+  max-width: calc(100% - var(--spacing-4));
+  pointer-events: none;
+}
+
+.shell {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  pointer-events: auto;
+}
+
+.dismiss {
+  position: absolute;
+  top: var(--spacing-1);
+  right: var(--spacing-1);
+  z-index: 1;
+}

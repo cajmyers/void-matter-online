@@ -88,7 +88,7 @@ export const midGame4SeatView: GameView = {
   ],
   map: buildMap(),
   ships: [
-    { q: -1, r: -2, seat: 1, instanceId: "seat1-corvette-a", selected: true },
+    { q: -1, r: -2, seat: 1, instanceId: "seat1-corvette-a" },
     { q: 3, r: -2, seat: 2, instanceId: "seat2-corvette-a", pinned: true },
     { q: 1, r: 2, seat: 4, instanceId: "seat4-corvette-a" },
     { q: 1, r: 0, seat: 1, instanceId: "seat1-corvette-b", pinned: true },

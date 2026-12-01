@@ -5,6 +5,7 @@ import type { TableMarketsView } from "./tableMarketsView";
 import type { ViewerFleetView } from "./fleetView";
 import type { ViewerPlayerMatView } from "./playerMatView";
 import type { RivalStripView } from "./rivalStripView";
+import type { TablePromptView } from "./tablePromptView";
 
 export type GamePhase = "Action" | "Maintenance";
 
@@ -34,4 +35,6 @@ export interface GameView {
   readonly viewerFleet: ViewerFleetView;
   readonly viewerMat: ViewerPlayerMatView;
   readonly rivals: readonly RivalStripView[];
+  /** Fixture-only pending prompt; on `#/` local token presses override until cleared. */
+  readonly pending?: TablePromptView;
 }

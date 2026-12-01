@@ -5,12 +5,18 @@ import tabRailStyles from "../game/ZoneTabRail.module.css";
 export function FleetDockShipCluster({
   tab,
   selected,
+  selectable = true,
   onSelect,
+  onHover,
+  onHoverEnd,
   className: groupClassName,
 }: {
   readonly tab: ZoneTabDockTab;
   readonly selected: boolean;
+  readonly selectable?: boolean;
   readonly onSelect: () => void;
+  readonly onHover?: () => void;
+  readonly onHoverEnd?: () => void;
   readonly className?: string;
 }) {
   const tabStyle = { "--tab-rim": tab.rim } as CSSProperties;
@@ -21,6 +27,7 @@ export function FleetDockShipCluster({
     hasDetail ? tabRailStyles.tabToolbarTall : "",
     selected ? tabRailStyles.tabActive : "",
     selected ? tabRailStyles.tabToolbarActive : "",
+    !selectable ? tabRailStyles.tabDisabled : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -28,15 +35,21 @@ export function FleetDockShipCluster({
   const groupClass = [tabRailStyles.tabGroup, groupClassName].filter(Boolean).join(" ");
 
   return (
-    <div className={groupClass}>
+    <div
+      className={groupClass}
+      onPointerEnter={onHover}
+      onPointerLeave={onHoverEnd}
+    >
       <button
         type="button"
         role="tab"
         aria-selected={selected}
+        aria-disabled={!selectable}
         aria-label={tab.ariaLabel}
         className={className}
         style={tabStyle}
-        onClick={onSelect}
+        disabled={!selectable}
+        onClick={selectable ? onSelect : undefined}
       >
         <span className={tabRailStyles.tabStack}>
           <span className={tabRailStyles.tabTitle}>{tab.shortLabel}</span>

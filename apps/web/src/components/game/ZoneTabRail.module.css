@@ -157,3 +157,8 @@
 .tabMuted:not(.tabActive) {
   opacity: 0.55;
 }
+
+.tabDisabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}

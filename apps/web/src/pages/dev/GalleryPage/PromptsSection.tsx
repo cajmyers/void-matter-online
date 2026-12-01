@@ -5,6 +5,7 @@ import { EnemyCard } from "../../../components/game/EnemyCard";
 import { MissionCard } from "../../../components/game/MissionCard";
 import { AssignDicePrompt } from "../../../components/prompts/AssignDicePrompt";
 import { ChooseActionPrompt } from "../../../components/prompts/ChooseActionPrompt";
+import { ChooseInteractKindPrompt } from "../../../components/prompts/ChooseInteractKindPrompt";
 import {
   ChooseTacticalKindPrompt,
   galleryTacticalKindsWithBeam,
@@ -65,6 +66,9 @@ export function PromptsSection() {
           <Figure name="1b · Tactical kind" note="Attack, Evade, Repair — universal kinds">
             <ChooseTacticalKindPrompt />
           </Figure>
+          <Figure name="1b · Interact kind" note="Nexus: Upgrade buys cards; Commission, Recruit, Build, Hop">
+            <ChooseInteractKindPrompt />
+          </Figure>
           <Figure name="1c · Tactical + component" note="Beam Projector only if installed + legal target">
             <ChooseTacticalKindPrompt kinds={[...galleryTacticalKindsWithBeam]} />
           </Figure>
@@ -79,8 +83,12 @@ export function PromptsSection() {
             />
           </Figure>
           {galleryPickOneAsset ? (
-            <Figure name="3 · Pick market card" note="One of N face-up cards">
-              <PickOnePrompt title="Pick card" headline="Choose a card to buy" lead="Sector market — S1 Weapons.">
+            <Figure name="3 · Pick market card" note="After Interact → Upgrade at a Nexus">
+              <PickOnePrompt
+                title="Upgrade"
+                headline="Choose a card to buy"
+                lead="Interact at Central or Outer Rim Nexus — pick a face-up sector market card (Upgrade), then pay."
+              >
                 <SelectablePromptCard selected label={galleryPickOneAsset.title}>
                   <AssetCard {...galleryPickOneAsset} width={cardWidthHand} />
                 </SelectablePromptCard>
@@ -96,8 +104,12 @@ export function PromptsSection() {
             </Figure>
           ) : null}
           {galleryPickOneCrew ? (
-            <Figure name="3 · Pick crew" note="Recruit from crew market">
-              <PickOnePrompt title="Pick crew" headline="Recruit one crew" lead="Pay costs after selection.">
+            <Figure name="3 · Pick crew" note="Interact → Recruit at a Nexus">
+              <PickOnePrompt
+                title="Recruit"
+                headline="Recruit one crew"
+                lead="Interact at a Nexus — pay crew cost after selection."
+              >
                 <SelectablePromptCard selected label={galleryPickOneCrew.title}>
                   <CrewCard {...galleryPickOneCrew} width={cardWidthHand} />
                 </SelectablePromptCard>
@@ -105,8 +117,12 @@ export function PromptsSection() {
             </Figure>
           ) : null}
           {galleryPickOneMission ? (
-            <Figure name="3 · Pick mission" note="Commission from mission market">
-              <PickOnePrompt title="Pick mission" headline="Take one mission" lead="Held mission cap 3.">
+            <Figure name="3 · Pick mission" note="Interact → Commission at Outer Rim Nexus">
+              <PickOnePrompt
+                title="Commission"
+                headline="Take one mission"
+                lead="Interact at an Outer Rim Nexus — held mission cap 3."
+              >
                 <SelectablePromptCard selected label={galleryPickOneMission.title}>
                   <MissionCard
                     catalogueId={galleryPickOneMission.id}

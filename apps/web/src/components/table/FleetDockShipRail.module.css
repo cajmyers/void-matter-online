@@ -38,7 +38,8 @@
   flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
+  /* Do not clip ship action tokens (Move, officer). Label clipping stays on the tab button. */
+  overflow: visible;
 }
 
 .shipGroup :global(.tabToolbarTall) {

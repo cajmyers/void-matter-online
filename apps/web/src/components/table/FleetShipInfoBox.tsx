@@ -24,6 +24,8 @@ export function FleetShipInfoBox({
   onInspectCard,
   highlighted = false,
   onHighlight,
+  onBoardHover,
+  onBoardHoverEnd,
 }: {
   readonly ship: FleetShipView;
   readonly seat: SeatNumber;
@@ -32,6 +34,8 @@ export function FleetShipInfoBox({
   /** Matches the selected ship token on the board when this panel is active. */
   readonly highlighted?: boolean;
   readonly onHighlight?: () => void;
+  readonly onBoardHover?: () => void;
+  readonly onBoardHoverEnd?: () => void;
 }) {
   const catalogue = playerShips.find((row) => row.id === ship.shipCatalogueId);
   if (!catalogue) {
@@ -73,6 +77,8 @@ export function FleetShipInfoBox({
       className={panelClassName}
       style={style}
       data-fleet-ship-panel="true"
+      onPointerEnter={onBoardHover}
+      onPointerLeave={onBoardHoverEnd}
       {...(onHighlight
         ? {
             role: "button" as const,
