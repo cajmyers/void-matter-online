@@ -53,10 +53,11 @@ export function fleetShipLegalityIssues(
     });
   }
 
-  if (stats.cargoAssigned > stats.cargo) {
+  const cargoCount = ship.cargoResourceIds?.length ?? 0;
+  if (cargoCount > stats.cargo) {
     issues.push({
       code: "cargoOverCapacity",
-      message: `${ship.instanceId}: ${stats.cargoAssigned} cargo exceeds ${stats.cargo} capacity`,
+      message: `${ship.instanceId}: ${cargoCount} cargo exceeds ${stats.cargo} capacity`,
     });
   }
 

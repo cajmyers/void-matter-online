@@ -20,6 +20,7 @@ import {
   shipUpgradeSlotMarkerSizePx,
 } from "./shipCardLayout";
 import { UpgradeSlotMarker } from "./UpgradeSlotMarker";
+import type { ResourceId } from "./resources";
 import { Typography } from "../Typography/Typography";
 import styles from "./ShipCard.module.css";
 import assetStyles from "./AssetCard.module.css";
@@ -43,6 +44,8 @@ export interface ShipCardProps {
   readonly width?: number;
   /** Damage cubes already on the hull (in play). */
   readonly damage?: number;
+  /** Filled cargo holds (one resource per slot; length ≤ {@link cargo}). */
+  readonly cargoHoldSlots?: readonly (ResourceId | undefined)[];
 }
 
 /** Player ship card (`SLT-1` capacity on art; build cost rail). */
@@ -59,6 +62,7 @@ export function ShipCard({
   upgradeSlotCount,
   width = 156,
   damage = 0,
+  cargoHoldSlots,
 }: ShipCardProps) {
   const { artPlateMinHeight, compact, detail } = shipCardRegionHeights(width);
   const faceTextureUrl = shipCardFaceTexture(shipId);
@@ -181,6 +185,7 @@ export function ShipCard({
                 compact={compact}
                 slotSize={cargoSlotSize}
                 cubeSize={cargoCubeSize}
+                resources={cargoHoldSlots}
               />
             </div>
           ) : null}

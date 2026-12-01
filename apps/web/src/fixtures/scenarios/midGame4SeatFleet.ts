@@ -17,6 +17,7 @@ export const midGame4SeatViewerFleet: ViewerFleetView = {
       damage: 0,
       installedComponentIds: ["beam-projector", "impulse-thrusters", "minigun", "laser-cannon"],
       crewCatalogueIds: ["pilot"],
+      cargoResourceIds: ["tc", "pc"],
       mapPosition: { q: -1, r: -2 },
     },
     {
@@ -26,6 +27,7 @@ export const midGame4SeatViewerFleet: ViewerFleetView = {
       damage: 1,
       installedComponentIds: ["energy-shields", "nested-overdrive"],
       crewCatalogueIds: ["shield-specialist"],
+      cargoResourceIds: ["h3"],
       mapPosition: { q: 1, r: 0 },
       pinned: true,
     },
@@ -36,6 +38,7 @@ export const midGame4SeatViewerFleet: ViewerFleetView = {
       damage: 0,
       installedComponentIds: ["side-mounted-laser", "pneumatic-ram-loader"],
       crewCatalogueIds: ["merchant"],
+      cargoResourceIds: ["qp", "tc"],
       mapPosition: { q: -1, r: 0 },
     },
   ],

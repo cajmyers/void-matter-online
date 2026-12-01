@@ -2,6 +2,7 @@ import type { PlayerShip } from "@void-matter/content";
 import { parseAttackDiceCount, shouldShowAttackDice } from "../components/game/attackDieStats";
 import { expandEnemyWeaponMounts, parseEnemyWeaponsLine } from "../components/game/enemyWeaponsLine";
 import type { OwnerGalleryAssetCard } from "../fixtures/sectorAssetCards";
+import type { ResourceId } from "../components/game/resources";
 import type { FleetShipView } from "./fleetView";
 
 /** Totals for the fleet panel (Stage 1c fixture slice; engine `deriveShip` later). */
@@ -19,6 +20,17 @@ export interface FleetShipStatsSummary {
 /** Filled vs capacity (crew, cargo, hull damage cubes). */
 export function formatFilledCapacity(filled: number, capacity: number): string {
   return `${filled}/${capacity}`;
+}
+
+/** Pad cargo holds for `CargoCapacityRow`: filled slots then empty. */
+export function fleetCargoHoldSlots(
+  capacity: number,
+  resourceIds: readonly ResourceId[] | undefined,
+): readonly (ResourceId | undefined)[] | undefined {
+  if (!resourceIds?.length) {
+    return undefined;
+  }
+  return Array.from({ length: capacity }, (_, index) => resourceIds[index]);
 }
 
 function sumComponentBonuses(
@@ -76,7 +88,7 @@ export function deriveFleetShipStats(
     speed: catalogue.speed + bonuses.speedBonus,
     hull: catalogue.hull + bonuses.hullSlotsBonus,
     cargo: catalogue.cargo + bonuses.cargoBonus,
-    cargoAssigned: ship.cargoUnits ?? 0,
+    cargoAssigned: ship.cargoResourceIds?.length ?? 0,
     crewSlots: catalogue.crewSlots + bonuses.crewSlotsBonus,
     crewAssigned: ship.crewCatalogueIds.length,
     weaponCount: baseWeaponMounts + bonuses.installedWeaponCount,

@@ -1,4 +1,4 @@
-import type { SeatNumber } from "../components/game/resources";
+import type { ResourceId, SeatNumber } from "../components/game/resources";
 import type { ViewerActionTokenView } from "./actionTokenView";
 
 /** One player ship instance on the board (`technical-proposal.md` §4.1). */
@@ -7,8 +7,8 @@ export interface FleetShipView {
   readonly shipCatalogueId: string;
   readonly displayName: string;
   readonly damage: number;
-  /** Cargo units aboard (`LOT-5`); defaults to 0 in derived stats when omitted. */
-  readonly cargoUnits?: number;
+  /** One hold slot per entry (`LOT-5`); public rival cargo (`INF-1`). */
+  readonly cargoResourceIds?: readonly ResourceId[];
   /** Installed sector components in install order (`SLT-1` halves derived from catalogue). */
   readonly installedComponentIds: readonly string[];
   readonly crewCatalogueIds: readonly string[];

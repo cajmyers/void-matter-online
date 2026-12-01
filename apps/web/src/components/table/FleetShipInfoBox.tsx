@@ -6,7 +6,7 @@ import { shipCardPropsFromPlayerShip } from "../../fixtures/shipCardFixtures";
 import type { GalleryCrewCard } from "../../fixtures/crewCardFixtures";
 import type { SeatNumber } from "../game/resources";
 import { ownerGalleryAssetCardsById } from "../../fixtures/sectorAssetCards";
-import { deriveFleetShipStats } from "../../view/fleetShipStats";
+import { deriveFleetShipStats, fleetCargoHoldSlots } from "../../view/fleetShipStats";
 import type { FleetShipView } from "../../view/fleetView";
 import { FleetShipStatsSummary } from "./FleetShipStatsSummary";
 import type { TableCardInspectTarget } from "../../view/marketCardInspect";
@@ -39,6 +39,7 @@ export function FleetShipInfoBox({
   }
   const shipProps = shipCardPropsFromPlayerShip(catalogue);
   const stats = deriveFleetShipStats(catalogue, ship, ownerGalleryAssetCardsById);
+  const cargoHoldSlots = fleetCargoHoldSlots(stats.cargo, ship.cargoResourceIds);
   const style = {
     "--zone-rim": "var(--game-ship-rim)",
     "--fleet-seat": `var(--game-seat-${seat})`,
@@ -106,10 +107,22 @@ export function FleetShipInfoBox({
                 })
               }
             >
-              <ShipCard {...shipProps} width={fleetCardWidth} damage={ship.damage} />
+              <ShipCard
+                {...shipProps}
+                width={fleetCardWidth}
+                damage={ship.damage}
+                cargo={stats.cargo}
+                cargoHoldSlots={cargoHoldSlots}
+              />
             </InspectableMarketCard>
           ) : (
-            <ShipCard {...shipProps} width={fleetCardWidth} damage={ship.damage} />
+            <ShipCard
+              {...shipProps}
+              width={fleetCardWidth}
+              damage={ship.damage}
+              cargo={stats.cargo}
+              cargoHoldSlots={cargoHoldSlots}
+            />
           )}
         </div>
         <InstalledComponentStack
