@@ -17,6 +17,27 @@
   backdrop-filter: var(--panel-backdrop-filter);
 }
 
+.panelSelectable:not(.panelHighlighted) {
+  opacity: 0.72;
+}
+
+.panelSelectable {
+  cursor: pointer;
+}
+
+.panelSelectable:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--fleet-seat) 55%, var(--palette-primary-main));
+  outline-offset: 2px;
+}
+
+.panelHighlighted {
+  border-color: color-mix(in srgb, var(--fleet-seat) 55%, var(--panel-border-color));
+  box-shadow:
+    var(--panel-shadow),
+    0 0 16px color-mix(in srgb, var(--fleet-seat) 32%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--fleet-seat) 22%, transparent);
+}
+
 .head {
   display: flex;
   flex-direction: column;

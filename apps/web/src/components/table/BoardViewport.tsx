@@ -8,13 +8,16 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { BoardCameraProvider, snapLayoutPx } from "./boardCameraContext";
 import styles from "./BoardViewport.module.css";
 
 const minZoom = 0.45;
 const maxZoom = 1.8;
 const defaultZoom = 1;
 /** Wheel / trackpad sensitivity; lower = slower zoom. */
-const zoomWheelSensitivity = 0.0016;
+const zoomWheelSensitivity = 0.0021;
+/** After the last wheel tick, re-rasterize the map at `zoom` for sharp HiDPI pixels. */
+const zoomRasterSettleMs = 140;
 
 interface CameraState {
   readonly pan: { readonly x: number; readonly y: number };
@@ -48,7 +51,28 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
   }));
   const didAutoCenter = useRef(initialPan !== undefined);
   const [dragging, setDragging] = useState(false);
+  const [interactiveZoom, setInteractiveZoom] = useState(false);
   const dragOrigin = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
+  const zoomSettleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const scheduleZoomRaster = useCallback(() => {
+    if (zoomSettleTimer.current !== null) {
+      clearTimeout(zoomSettleTimer.current);
+    }
+    setInteractiveZoom(true);
+    zoomSettleTimer.current = setTimeout(() => {
+      zoomSettleTimer.current = null;
+      setInteractiveZoom(false);
+    }, zoomRasterSettleMs);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (zoomSettleTimer.current !== null) {
+        clearTimeout(zoomSettleTimer.current);
+      }
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (didAutoCenter.current) return;
@@ -59,8 +83,8 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
     setCamera((current) => ({
       ...current,
       pan: {
-        x: (viewport.clientWidth - board.offsetWidth * current.zoom) / 2,
-        y: (viewport.clientHeight - board.offsetHeight * current.zoom) / 2,
+        x: (viewport.clientWidth - board.offsetWidth) / 2,
+        y: (viewport.clientHeight - board.offsetHeight) / 2,
       },
     }));
   });
@@ -80,6 +104,7 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
 
       event.preventDefault();
       event.stopPropagation();
+      scheduleZoomRaster();
 
       const rect = viewport.getBoundingClientRect();
       /** Focal point: pointer position in viewport space (works even if the wheel target is a sibling layer). */
@@ -137,6 +162,9 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
   }, []);
 
   const { pan, zoom } = camera;
+  const panX = snapLayoutPx(pan.x);
+  const panY = snapLayoutPx(pan.y);
+  const cameraScale = interactiveZoom ? zoom : 1;
 
   return (
     <div
@@ -151,9 +179,14 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
       <div
         ref={boardRef}
         className={styles.cameraLayer}
-        style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
+        style={{
+          transform: `translate3d(${panX}px, ${panY}px, 0) scale(${cameraScale})`,
+          transformOrigin: "0 0",
+        }}
       >
-        {children}
+        <BoardCameraProvider zoom={zoom} interactiveZoom={interactiveZoom}>
+          {children}
+        </BoardCameraProvider>
       </div>
     </div>
   );

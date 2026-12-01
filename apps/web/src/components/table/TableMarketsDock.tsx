@@ -10,6 +10,7 @@ import {
 import type { GameView } from "../../view/gameView";
 import type { MarketCardInspectTarget, MarketDiscardInspectTarget } from "../../view/marketCardInspect";
 import { tableMarketsContext } from "../../view/tableMarketsContext";
+import { Typography } from "../Typography/Typography";
 import { buildMarketDockTabs, defaultMarketDockTab } from "./marketDockTabs";
 import styles from "./TableMarketsDock.module.css";
 
@@ -119,8 +120,18 @@ export function TableMarketsDock({
   }, [closeMarkets, marketsOpen]);
 
   return (
-    <section ref={barRef} className={styles.bar} data-table-markets-dock="true" aria-label="Markets">
+    <section
+      ref={barRef}
+      className={styles.bar}
+      data-table-markets-dock="true"
+      aria-labelledby="table-markets-dock-heading"
+    >
       <div className={styles.navRow}>
+        <span id="table-markets-dock-heading">
+          <Typography variant="overline" className={styles.heading}>
+            Markets
+          </Typography>
+        </span>
         <ZoneTabRail
           tabs={tabs}
           activeTabId={marketsOpen ? (active?.id ?? defaultTabId) : ""}

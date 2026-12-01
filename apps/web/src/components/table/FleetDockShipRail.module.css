@@ -1,0 +1,72 @@
+.rail {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  /* Clip overflowing ship labels horizontally; do not clip separator bleed on the block axis. */
+  overflow-x: clip;
+}
+
+.ships {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  align-self: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+}
+
+.trail {
+  display: flex;
+  flex: none;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  margin-left: auto;
+}
+
+.shipGroup {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.shipGroup :global(.tabToolbarTall) {
+  flex: 0 1 auto;
+  width: max-content;
+  min-width: 2.75rem;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.shipGroup :global(.tabAside) {
+  flex: 0 0 auto;
+}
+
+.shipGroup :global(.tabRailToolbar .tabToolbarTall .tabStack) {
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.shipGroup :global(.tabTitle) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.shipGroup :global(.tabDetail) {
+  overflow: hidden;
+  max-width: 100%;
+}

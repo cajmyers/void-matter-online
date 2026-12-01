@@ -289,6 +289,8 @@
 
   /* Glowing rims (the references light every tile and card edge) */
   --game-rim-nexus: #ffd98a;
+  /** Outer rim border on the N4 start Nexus tile (board). */
+  --game-nexus-rim-n4: var(--palette-grey-500);
   --game-rim-anomaly: #b58cff;
 
   --game-card-background: #0a1424;

@@ -1,15 +1,22 @@
 .bar {
   position: relative;
   flex: none;
+  --fleet-dock-row-height: 3.75rem;
   background: transparent;
   border: none;
 }
 
 .navRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  padding: var(--spacing-1) var(--spacing-2) var(--spacing-1);
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-height: calc(var(--fleet-dock-row-height) + 2 * var(--spacing-1));
+  padding: var(--spacing-1) var(--spacing-2);
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: visible;
 }
 
 .overlayRoot {

@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent } from "react";
+import { memo, useMemo, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { axialKey, axialToPixel } from "../hex/hexGeometry";
 import { HexGates, HexTileBody, ShipBadge } from "../hex/HexTile";
 import figureStyles from "../hex/HexTileFigure.module.css";
@@ -6,9 +6,12 @@ import { hexTileSizeBoard } from "../hex/hexTileSizes";
 import type { GameView } from "../../view/gameView";
 import { mapTileViewToBody } from "../../view/mapHexPresentation";
 import type { MapHexView } from "../../view/mapView";
+import { nexusRimEdgeColoursForTile } from "../../view/nexusTileRim";
+import { layoutShipsOnMap, shipLanePixelOffset } from "../../view/shipHexLaneLayout";
+import { boardRasterDpr, boardRasterZoomScale, useBoardCamera } from "./boardCameraContext";
 
 export interface GameBoardProps {
-  readonly view: Pick<GameView, "map" | "ships">;
+  readonly view: Pick<GameView, "map" | "ships" | "seatCount">;
   readonly hexSize?: number;
   readonly inspectedHex?: { readonly q: number; readonly r: number };
   readonly selectedShipInstanceId?: string;
@@ -16,39 +19,59 @@ export interface GameBoardProps {
 }
 
 /** SVG hex map from a `GameView` map slice. Parent must render `<HexDefs />` once on the page. */
-export function GameBoard({
+function GameBoardInner({
   view,
   hexSize = hexTileSizeBoard,
   inspectedHex,
   selectedShipInstanceId,
   onInspectHex,
 }: GameBoardProps) {
-  const placed = view.map.map((hex) => {
-    const centre = axialToPixel(hex.q, hex.r, hexSize);
-    const body = mapTileViewToBody(hex.tile);
-    return { hex, centre, body, gates: hex.gates };
-  });
-
-  const gatesByTile = new Map(view.map.map((hex) => [axialKey(hex.q, hex.r), hex.gates] as const));
+  const { zoom, interactiveZoom } = useBoardCamera();
+  const rasterDpr = boardRasterDpr();
+  const layoutZoom = boardRasterZoomScale(zoom, interactiveZoom);
+  const shipsOnBoard = useMemo(() => layoutShipsOnMap(view.ships), [view.ships]);
+  const placed = useMemo(
+    () =>
+      view.map.map((hex) => {
+        const centre = axialToPixel(hex.q, hex.r, hexSize);
+        const body = mapTileViewToBody(hex.tile);
+        const nexusRim = nexusRimEdgeColoursForTile(hex.tile, view.seatCount);
+        return { hex, centre, body, gates: hex.gates, nexusRim };
+      }),
+    [hexSize, view.map, view.seatCount],
+  );
+  const gatesByTile = useMemo(
+    () => new Map(view.map.map((hex) => [axialKey(hex.q, hex.r), hex.gates] as const)),
+    [view.map],
+  );
 
   const pad = hexSize * 1.15;
-  const xs = placed.map(({ centre }) => centre.x);
-  const ys = placed.map(({ centre }) => centre.y);
-  const minX = Math.min(...xs) - pad;
-  const minY = Math.min(...ys) - pad;
-  const width = Math.max(...xs) - minX + pad;
-  const height = Math.max(...ys) - minY + pad;
+  const { minX, minY, width, height } = useMemo(() => {
+    const xs = placed.map(({ centre }) => centre.x);
+    const ys = placed.map(({ centre }) => centre.y);
+    const minX = Math.min(...xs) - pad;
+    const minY = Math.min(...ys) - pad;
+    const width = Math.max(...xs) - minX + pad;
+    const height = Math.max(...ys) - minY + pad;
+    return { minX, minY, width, height };
+  }, [pad, placed]);
+
+  const backingScale = rasterDpr * layoutZoom;
+  const layoutWidth = width * layoutZoom;
+  const layoutHeight = height * layoutZoom;
+  const svgStyle = { width: layoutWidth, height: layoutHeight } satisfies CSSProperties;
 
   return (
     <svg
       className={figureStyles.intrinsic}
       viewBox={`${minX} ${minY} ${width} ${height}`}
-      width={width}
-      height={height}
+      width={width * backingScale}
+      height={height * backingScale}
+      style={svgStyle}
       role="img"
       aria-label="Void Matter game board"
     >
-      {placed.map(({ hex, centre, body }) => {
+      {placed.map(({ hex, centre, body, nexusRim }) => {
         const inspected = inspectedHex?.q === hex.q && inspectedHex?.r === hex.r;
         return (
           <HexTileBody
@@ -67,6 +90,7 @@ export function GameBoard({
                 : undefined
             }
             {...body}
+            {...(nexusRim ? { nexusRimEdgeColours: nexusRim } : {})}
             selected={inspected || Boolean(body.selected)}
           />
         );
@@ -83,13 +107,12 @@ export function GameBoard({
           gatesByTile={gatesByTile}
         />
       ))}
-      {view.ships.map((ship) => {
+      {shipsOnBoard.map((ship) => {
         const centre = axialToPixel(ship.q, ship.r, hexSize);
-        const lanePx =
-          ship.laneOffset !== undefined ? Math.round(hexSize * 0.28) * ship.laneOffset : 0;
+        const lanePx = shipLanePixelOffset(ship.laneUnit, hexSize);
         return (
           <ShipBadge
-            key={`${ship.seat}-${ship.q},${ship.r}-${ship.laneOffset ?? 0}`}
+            key={`${ship.instanceId ?? ship.seat}-${ship.q},${ship.r}-${ship.laneUnit}`}
             x={centre.x + lanePx}
             y={centre.y}
             size={hexSize}
@@ -108,3 +131,9 @@ export function GameBoard({
     </svg>
   );
 }
+
+/**
+ * Memoized pan repaints only; settled zoom still bumps backing-store via context.
+ * Interactive zoom uses CSS scale so the heavy SVG does not resize each wheel tick.
+ */
+export const GameBoard = memo(GameBoardInner);

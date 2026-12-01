@@ -4,6 +4,11 @@ import type { ViewerFleetView } from "../../view/fleetView";
 export const midGame4SeatViewerFleet: ViewerFleetView = {
   seat: 1,
   selectedInstanceId: "seat1-corvette-a",
+  generalActionTokens: [
+    { kind: "trade" },
+    { kind: "interact", exhausted: true },
+    { kind: "tactical" },
+  ],
   ships: [
     {
       instanceId: "seat1-corvette-a",
@@ -21,8 +26,17 @@ export const midGame4SeatViewerFleet: ViewerFleetView = {
       damage: 1,
       installedComponentIds: ["energy-shields", "nested-overdrive"],
       crewCatalogueIds: ["shield-specialist"],
-      mapPosition: { q: 1, r: 0, laneOffset: -1 },
+      mapPosition: { q: 1, r: 0 },
       pinned: true,
+    },
+    {
+      instanceId: "seat1-corvette-c",
+      shipCatalogueId: "nomad-corvette",
+      displayName: "Corvette C",
+      damage: 0,
+      installedComponentIds: ["side-mounted-laser", "pneumatic-ram-loader"],
+      crewCatalogueIds: ["merchant"],
+      mapPosition: { q: -1, r: 0 },
     },
   ],
 };

@@ -1,6 +1,7 @@
 import { HexGates, HexTileBody, ShipBadge, type HexTileBodyProps } from "./HexTile";
 import { axialKey, axialToPixel, type EdgeName } from "./hexGeometry";
 import { hexTileSizeDetail, hexTileSizeGalleryBoard } from "./hexTileSizes";
+import { shipLanePixelOffset } from "../../view/shipHexLaneLayout";
 import type { SeatNumber } from "../game/resources";
 import detailStyles from "./HexTileDetailPreview.module.css";
 import figureStyles from "./HexTileFigure.module.css";
@@ -13,6 +14,8 @@ export interface TileFigureShip {
   readonly selected?: boolean;
   readonly hovered?: boolean;
   readonly laneOffset?: -1 | 1;
+  /** Computed lane from hex occupancy (play table). */
+  readonly laneUnit?: number;
 }
 
 export interface TileFigureTile {
@@ -81,8 +84,8 @@ export function HexTileFigureSvg({
       {placed.map(({ tile, x, y }, index) =>
         tile.ships && tile.ships.length > 0
           ? tile.ships.map((ship, shipIndex) => {
-              const lanePx =
-                ship.laneOffset !== undefined ? Math.round(size * 0.28) * ship.laneOffset : 0;
+              const laneUnit = ship.laneUnit ?? ship.laneOffset ?? 0;
+              const lanePx = shipLanePixelOffset(laneUnit, size);
               return (
                 <ShipBadge
                   key={`ship-${index}-${shipIndex}`}

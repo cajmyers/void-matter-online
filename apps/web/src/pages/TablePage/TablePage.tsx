@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HexDefs } from "../../components/hex/HexTile";
 import { PhaseBanner } from "../../components/game/PhaseBanner";
 import { VoidMatterLogo } from "../../components/game/VoidMatterLogo";
@@ -9,8 +9,11 @@ import { GameBoard } from "../../components/table/GameBoard";
 import { MapHexInspector } from "../../components/table/MapHexInspector";
 import { MarketCardInspector } from "../../components/table/MarketCardInspector";
 import { MarketDiscardInspector } from "../../components/table/MarketDiscardInspector";
+import { PlayerMat } from "../../components/table/PlayerMat";
 import { TableFleetDock } from "../../components/table/TableFleetDock";
 import { TableMarketsDock } from "../../components/table/TableMarketsDock";
+import { BotFleetOverlayLayer } from "../../components/table/BotFleetOverlayLayer";
+import type { SeatNumber } from "../../components/game/resources";
 import type { MapHexView } from "../../view/mapView";
 import type { MarketDiscardInspectTarget, TableCardInspectTarget } from "../../view/marketCardInspect";
 import { Typography } from "../../components/Typography/Typography";
@@ -40,6 +43,7 @@ function vmTrackerSeats(
 /** Stage 1c play table at `#/`. Fixture-driven; no engine. */
 export default function TablePage() {
   const tableRegionRef = useRef<HTMLDivElement>(null);
+  const hudRef = useRef<HTMLElement>(null);
   const path = useHashRoute();
   const view = midGame4SeatView;
   const devLinks = appNavLinks;
@@ -49,6 +53,39 @@ export default function TablePage() {
   const [selectedShipInstanceId, setSelectedShipInstanceId] = useState(view.viewerFleet.selectedInstanceId);
   const [closeMarketsSignal, setCloseMarketsSignal] = useState(0);
   const [closeFleetSignal, setCloseFleetSignal] = useState(0);
+  const [closeRivalSignal, setCloseRivalSignal] = useState(0);
+  const [openRivalSeat, setOpenRivalSeat] = useState<SeatNumber | null>(null);
+  const [rivalOpenStamp, setRivalOpenStamp] = useState(0);
+
+  useEffect(() => {
+    if (closeRivalSignal === 0) return;
+    setOpenRivalSeat(null);
+  }, [closeRivalSignal]);
+
+  const onRivalSeatPress = useCallback(
+    (seat: SeatNumber) => {
+      if (openRivalSeat === seat) {
+        setOpenRivalSeat(null);
+        return;
+      }
+      setCloseFleetSignal((signal) => signal + 1);
+      setCloseMarketsSignal((signal) => signal + 1);
+      setRivalOpenStamp((stamp) => stamp + 1);
+      setOpenRivalSeat(seat);
+    },
+    [openRivalSeat],
+  );
+
+  const openRival = openRivalSeat !== null ? view.rivals.find((rival) => rival.seat === openRivalSeat) : undefined;
+
+  useEffect(() => {
+    if (!openRival) return;
+    const rivalIds = new Set(openRival.ships.map((ship) => ship.instanceId));
+    if (!rivalIds.has(selectedShipInstanceId)) {
+      const first = openRival.ships[0];
+      if (first) setSelectedShipInstanceId(first.instanceId);
+    }
+  }, [openRival, selectedShipInstanceId]);
 
   const onInspectHex = useCallback((hex: MapHexView) => {
     setInspectorCard(null);
@@ -68,13 +105,20 @@ export default function TablePage() {
     setInspectorDiscard(target);
   }, []);
 
+  const viewerSeatRow = view.seats.find((row) => row.seat === view.viewerSeat);
+  const showTurnControls =
+    view.phase === "Action" &&
+    view.activeSeat === view.viewerSeat &&
+    viewerSeatRow !== undefined &&
+    !viewerSeatRow.passed;
+
   return (
     <div className={styles.page}>
       <svg width={0} height={0} style={{ position: "absolute" }} aria-hidden="true">
         <HexDefs />
       </svg>
 
-      <header className={styles.hud}>
+      <header ref={hudRef} className={styles.hud}>
         <div className={styles.hudStart}>
           <VoidMatterLogo compact />
           <PhaseBanner
@@ -84,7 +128,13 @@ export default function TablePage() {
             phase={view.phase}
             maintenanceStep={view.maintenanceStep}
           />
-          <VmTrackerRow seats={vmTrackerSeats(view.seats, view.activeSeat, view.firstPlayerSeat)} />
+          <VmTrackerRow
+            seats={vmTrackerSeats(view.seats, view.activeSeat, view.firstPlayerSeat)}
+            viewerSeat={view.viewerSeat}
+            rivals={view.rivals}
+            openRivalSeat={openRivalSeat}
+            onRivalSeatPress={onRivalSeatPress}
+          />
         </div>
         <div className={styles.hudMenu}>
           {devPagesEnabled ? <DevPagesMenu path={path} links={devLinks} embedded /> : null}
@@ -97,11 +147,15 @@ export default function TablePage() {
         onInspectCard={onInspectTableCard}
         onInspectDiscard={onInspectMarketDiscard}
         externalCloseSignal={closeMarketsSignal}
-        onRequestClosePeer={() => setCloseFleetSignal((signal) => signal + 1)}
+        onRequestClosePeer={() => {
+          setCloseFleetSignal((signal) => signal + 1);
+          setCloseRivalSignal((signal) => signal + 1);
+        }}
       />
 
       <div className={styles.playfield}>
-        <div ref={tableRegionRef} className={styles.table}>
+        <div className={styles.playfieldRow}>
+          <div ref={tableRegionRef} className={styles.table}>
           <SpaceBackdrop />
           <BoardViewport wheelRegionRef={tableRegionRef}>
             <GameBoard
@@ -123,17 +177,33 @@ export default function TablePage() {
           {inspectorDiscard ? (
             <MarketDiscardInspector target={inspectorDiscard} onClose={() => setInspectorDiscard(null)} />
           ) : null}
+          <BotFleetOverlayLayer
+            rival={openRival}
+            overlayHostRef={tableRegionRef}
+            hudRef={hudRef}
+            onInspectCard={onInspectTableCard}
+            onClose={() => setOpenRivalSeat(null)}
+            openStamp={rivalOpenStamp}
+            selectedShipInstanceId={selectedShipInstanceId}
+            onSelectShip={setSelectedShipInstanceId}
+          />
+          </div>
         </div>
       </div>
 
       <footer className={styles.playerDock} aria-label="Your fleet">
+        <PlayerMat mat={view.viewerMat} onInspectCard={onInspectTableCard} />
         <TableFleetDock
           fleet={view.viewerFleet}
           overlayHostRef={tableRegionRef}
           onActiveShip={setSelectedShipInstanceId}
           onInspectCard={onInspectTableCard}
           externalCloseSignal={closeFleetSignal}
-          onRequestClosePeer={() => setCloseMarketsSignal((signal) => signal + 1)}
+          onRequestClosePeer={() => {
+            setCloseMarketsSignal((signal) => signal + 1);
+            setCloseRivalSignal((signal) => signal + 1);
+          }}
+          showTurnControls={showTurnControls}
         />
       </footer>
     </div>

@@ -55,6 +55,7 @@
 
 .planetDetailArt {
   pointer-events: none;
+  image-rendering: high-quality;
 }
 
 /* Supply/demand rows: fixed-size solid backing. */
@@ -184,4 +185,24 @@
   stroke: var(--game-state-selected);
   stroke-width: 3.4;
   filter: drop-shadow(0 0 6px var(--game-state-selected));
+}
+
+.nexusMarketRimEdge {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 68%, transparent));
+}
+
+.hovered:not(.selected) .nexusMarketRimEdge,
+.interactive:hover:not(.selected) .nexusMarketRimEdge {
+  stroke: var(--game-state-hover) !important;
+  stroke-width: 8;
+  filter: drop-shadow(0 0 7px var(--game-state-hover));
+}
+
+.selected .nexusMarketRimEdge {
+  stroke: var(--game-state-selected) !important;
+  stroke-width: 8.25;
+  filter: drop-shadow(0 0 8px var(--game-state-selected));
 }

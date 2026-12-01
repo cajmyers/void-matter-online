@@ -10,6 +10,7 @@ import {
   gateRadiusScale,
   hexBoundingHalfExtents,
   hexCorners,
+  hexNexusMarketRimRadius,
   pointsAttribute,
   rimRadiusScale,
   type EdgeName,
@@ -64,6 +65,8 @@ export interface HexTileBodyProps {
   readonly interactive?: boolean;
   /** Planet only: owner art clipped inside the hex when provided (`assets/tiles/planets`). */
   readonly detailArt?: string;
+  /** Nexus only: six outer-edge strokes from sector market colours (`MAP-4`). */
+  readonly nexusRimEdgeColours?: readonly string[];
   readonly onContextMenu?: (event: ReactMouseEvent<SVGGElement>) => void;
 }
 
@@ -336,6 +339,37 @@ function rimColour(kind: TileKind, seat: SeatNumber | undefined, supply: readonl
   return "var(--game-tile-edge)";
 }
 
+function NexusMarketRim({
+  rimCorners,
+  edgeColours,
+}: {
+  readonly rimCorners: readonly { readonly x: number; readonly y: number }[];
+  readonly edgeColours: readonly string[];
+}) {
+  return (
+    <g className={styles.nexusMarketRim} pointerEvents="none">
+      {edgeColours.map((stroke, index) => {
+        const first = rimCorners[index];
+        const second = rimCorners[(index + 1) % rimCorners.length];
+        if (!first || !second) {
+          return null;
+        }
+        return (
+          <line
+            key={index}
+            x1={first.x}
+            y1={first.y}
+            x2={second.x}
+            y2={second.y}
+            className={styles.nexusMarketRimEdge}
+            style={{ stroke }}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 /** The tile body. Draw all bodies first, then all gates, so a neighbour never covers a gate on a shared edge. */
 export function HexTileBody(props: HexTileBodyProps) {
   const {
@@ -356,11 +390,13 @@ export function HexTileBody(props: HexTileBodyProps) {
     hovered = false,
     interactive = false,
     detailArt,
+    nexusRimEdgeColours,
     onContextMenu,
   } = props;
   const hexArtClipId = useId();
   const corners = hexCorners(size);
   const rimCorners = hexCorners(size * rimRadiusScale);
+  const nexusMarketRimCorners = hexCorners(hexNexusMarketRimRadius(size));
   const inner = hexCorners(size * 0.78);
   const innermost = hexCorners(size * 0.5);
   const firstSupply = supply[0];
@@ -549,7 +585,11 @@ export function HexTileBody(props: HexTileBodyProps) {
       ) : null}
 
       <polygon points={pointsAttribute(corners)} fill="url(#vm-gloss)" pointerEvents="none" />
-      <polygon points={pointsAttribute(rimCorners)} className={styles.rim} pointerEvents="none" />
+      {nexusRimEdgeColours && nexusRimEdgeColours.length === 6 ? (
+        <NexusMarketRim rimCorners={nexusMarketRimCorners} edgeColours={nexusRimEdgeColours} />
+      ) : (
+        <polygon points={pointsAttribute(rimCorners)} className={styles.rim} pointerEvents="none" />
+      )}
     </g>
   );
 }

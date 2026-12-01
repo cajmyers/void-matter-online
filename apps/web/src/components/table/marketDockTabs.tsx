@@ -69,7 +69,7 @@ export function buildMarketDockTabs(
           : firstPlayableSlice.sectorMarkets[id].label;
     return {
       id,
-      shortLabel: meta.shortLabel,
+      shortLabel: label,
       ariaLabel: label,
       rim: meta.rim,
       panel,

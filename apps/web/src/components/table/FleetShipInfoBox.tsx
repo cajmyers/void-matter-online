@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 import { playerShips } from "@void-matter/content";
 import { ShipCard } from "../game/ShipCard";
 import { cardWidthDetail } from "../game/cardSizes";
@@ -22,11 +22,16 @@ export function FleetShipInfoBox({
   seat,
   crewById,
   onInspectCard,
+  highlighted = false,
+  onHighlight,
 }: {
   readonly ship: FleetShipView;
   readonly seat: SeatNumber;
   readonly crewById: Readonly<Record<string, GalleryCrewCard>>;
   readonly onInspectCard?: (target: TableCardInspectTarget) => void;
+  /** Matches the selected ship token on the board when this panel is active. */
+  readonly highlighted?: boolean;
+  readonly onHighlight?: () => void;
 }) {
   const catalogue = playerShips.find((row) => row.id === ship.shipCatalogueId);
   if (!catalogue) {
@@ -38,9 +43,45 @@ export function FleetShipInfoBox({
     "--zone-rim": "var(--game-ship-rim)",
     "--fleet-seat": `var(--game-seat-${seat})`,
   } as CSSProperties;
+  const panelClassName = [
+    styles.panel,
+    highlighted ? styles.panelHighlighted : undefined,
+    onHighlight ? styles.panelSelectable : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const activateHighlight = () => onHighlight?.();
+
+  const onPanelClick = (event: MouseEvent<HTMLElement>) => {
+    if (!onHighlight) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("[data-fleet-ship-select-ignore]")) return;
+    activateHighlight();
+  };
+
+  const onPanelKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!onHighlight) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    activateHighlight();
+  };
 
   return (
-    <article className={styles.panel} style={style} data-fleet-ship-panel="true">
+    <article
+      className={panelClassName}
+      style={style}
+      data-fleet-ship-panel="true"
+      {...(onHighlight
+        ? {
+            role: "button" as const,
+            tabIndex: 0,
+            "aria-pressed": highlighted,
+            onClick: onPanelClick,
+            onKeyDown: onPanelKeyDown,
+          }
+        : {})}
+    >
       <header className={styles.head}>
         <Typography variant="subtitle1" className={styles.title}>
           {ship.displayName}
@@ -51,6 +92,7 @@ export function FleetShipInfoBox({
           </Typography>
         ) : null}
       </header>
+      <FleetShipStatsSummary stats={stats} />
       <div className={styles.shipColumn}>
         <div className={styles.shipCard}>
           {onInspectCard ? (
@@ -77,7 +119,6 @@ export function FleetShipInfoBox({
           cardWidth={fleetCardWidth}
           onInspectCard={onInspectCard}
         />
-        <FleetShipStatsSummary stats={stats} />
       </div>
     </article>
   );

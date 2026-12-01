@@ -58,6 +58,18 @@ const edgeCornerIndexes: Readonly<Record<EdgeName, readonly [number, number]>> =
 /** Lit rim inset on `HexTileBody`. */
 export const rimRadiusScale = 0.955;
 
+/** Default outer rim stroke (SVG user units); keep in sync with `.rim` in `HexTile.module.css`. */
+export const hexTileRimStroke = 2.2;
+
+/** Nexus market rim stroke; keep in sync with `.nexusMarketRimEdge` in `HexTile.module.css`. */
+export const hexTileNexusMarketRimStroke = 7;
+
+/** Radius for the thick nexus market rim so the outer edge matches the standard tile outline. */
+export function hexNexusMarketRimRadius(size: number): number {
+  const defaultOuter = size * rimRadiusScale + hexTileRimStroke / 2;
+  return defaultOuter - hexTileNexusMarketRimStroke / 2;
+}
+
 /** Warp gates sit slightly inside the rim (`MAP-5`). */
 export const gateRadiusScale = 0.925;
 

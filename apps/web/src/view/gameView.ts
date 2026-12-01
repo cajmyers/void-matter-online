@@ -3,6 +3,8 @@ import type { SeatNumber } from "../components/game/resources";
 import type { MapHexView, ShipOnMapView } from "./mapView";
 import type { TableMarketsView } from "./tableMarketsView";
 import type { ViewerFleetView } from "./fleetView";
+import type { ViewerPlayerMatView } from "./playerMatView";
+import type { RivalStripView } from "./rivalStripView";
 
 export type GamePhase = "Action" | "Maintenance";
 
@@ -30,4 +32,6 @@ export interface GameView {
   readonly ships: readonly ShipOnMapView[];
   readonly markets: TableMarketsView;
   readonly viewerFleet: ViewerFleetView;
+  readonly viewerMat: ViewerPlayerMatView;
+  readonly rivals: readonly RivalStripView[];
 }

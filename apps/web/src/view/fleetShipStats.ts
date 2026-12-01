@@ -9,10 +9,16 @@ export interface FleetShipStatsSummary {
   readonly speed: number;
   readonly hull: number;
   readonly cargo: number;
+  readonly cargoAssigned: number;
   readonly crewSlots: number;
   readonly crewAssigned: number;
   readonly weaponCount: number;
   readonly damage: number;
+}
+
+/** Filled vs capacity (crew, cargo, hull damage cubes). */
+export function formatFilledCapacity(filled: number, capacity: number): string {
+  return `${filled}/${capacity}`;
 }
 
 function sumComponentBonuses(
@@ -70,9 +76,21 @@ export function deriveFleetShipStats(
     speed: catalogue.speed + bonuses.speedBonus,
     hull: catalogue.hull + bonuses.hullSlotsBonus,
     cargo: catalogue.cargo + bonuses.cargoBonus,
+    cargoAssigned: ship.cargoUnits ?? 0,
     crewSlots: catalogue.crewSlots + bonuses.crewSlotsBonus,
     crewAssigned: ship.crewCatalogueIds.length,
     weaponCount: baseWeaponMounts + bonuses.installedWeaponCount,
     damage: ship.damage,
   };
+}
+
+/** One-line stat ribbon for fleet dock tabs. */
+export function formatFleetShipTabStats(stats: FleetShipStatsSummary): string {
+  return [
+    `Spd ${stats.speed}`,
+    `Hull ${formatFilledCapacity(stats.damage, stats.hull)}`,
+    `Crg ${formatFilledCapacity(stats.cargoAssigned, stats.cargo)}`,
+    `Crew ${formatFilledCapacity(stats.crewAssigned, stats.crewSlots)}`,
+    `Wpn ${stats.weaponCount}`,
+  ].join(" · ");
 }

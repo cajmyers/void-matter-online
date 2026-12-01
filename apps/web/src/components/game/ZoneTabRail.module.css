@@ -10,12 +10,39 @@
     color-mix(in srgb, var(--dock-rim) 45%, var(--panel-border-color));
 }
 
-.tabRailToolbar {
-  flex: 1 1 auto;
-  align-items: flex-start;
+.tabRail.tabRailToolbar {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  width: auto;
+  align-items: stretch;
   align-self: stretch;
-  gap: var(--gap-sm);
+  gap: 0;
   border-bottom: none;
+}
+
+.tabGroup {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--gap-xs);
+  min-width: 0;
+}
+
+.tabGroupSolo {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+}
+
+.tabAside {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--gap-xs);
+  min-height: var(--fleet-dock-row-height, 3.75rem);
 }
 
 .tab {
@@ -55,6 +82,46 @@
 
 .tabRailToolbar .tabToolbar {
   padding: var(--spacing-0-5) var(--spacing-1-5);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tabRailToolbar .tabToolbarTall {
+  padding: var(--spacing-0-5) var(--spacing-2);
+  width: max-content;
+  max-width: 100%;
+  min-height: var(--fleet-dock-row-height, 3.75rem);
+  height: var(--fleet-dock-row-height, 3.75rem);
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+.tabStack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tabRailToolbar .tabToolbarTall .tabStack {
+  min-width: max-content;
+  width: max-content;
+}
+
+.tabTitle {
+  line-height: 1.2;
+}
+
+.tabDetail {
+  display: block;
+  width: 100%;
+}
+
+.tabRailToolbar .tabDetail {
+  width: max-content;
+  max-width: 100%;
 }
 
 .tabToolbar:not(:first-child) {

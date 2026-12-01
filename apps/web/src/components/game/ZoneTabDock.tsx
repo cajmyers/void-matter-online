@@ -9,6 +9,10 @@ export interface ZoneTabDockTab {
   readonly ariaLabel: string;
   readonly rim: string;
   readonly panel: ReactNode;
+  /** Optional second row on toolbar tabs (e.g. fleet ship stats). */
+  readonly tabDetail?: ReactNode;
+  /** Sibling controls outside the tab button (e.g. fleet action tokens). */
+  readonly tabAside?: ReactNode;
 }
 
 /** Horizontal tabs over the active market zone (left column on the table, `implementation-plan.md` §5.3). */

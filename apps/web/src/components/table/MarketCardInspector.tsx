@@ -86,11 +86,6 @@ export function MarketCardInspector({
         aria-modal="true"
         aria-label={`Inspect ${title}`}
       >
-        <header className={styles.header}>
-          <Typography variant="h5" className={styles.title}>
-            {title}
-          </Typography>
-        </header>
         <div className={styles.preview}>{preview ?? <Typography variant="body2">Card not found.</Typography>}</div>
       </aside>
     </div>

@@ -1,4 +1,5 @@
 import type { SeatNumber } from "../components/game/resources";
+import type { ViewerActionTokenView } from "./actionTokenView";
 
 /** One player ship instance on the board (`technical-proposal.md` §4.1). */
 export interface FleetShipView {
@@ -6,9 +7,15 @@ export interface FleetShipView {
   readonly shipCatalogueId: string;
   readonly displayName: string;
   readonly damage: number;
+  /** Cargo units aboard (`LOT-5`); defaults to 0 in derived stats when omitted. */
+  readonly cargoUnits?: number;
   /** Installed sector components in install order (`SLT-1` halves derived from catalogue). */
   readonly installedComponentIds: readonly string[];
   readonly crewCatalogueIds: readonly string[];
+  /** Ship Move token exhaustion this game round (`ACT-1`). */
+  readonly moveTokenExhausted?: boolean;
+  /** Crew officer token exhaustion by catalogue id (`ACT-1`). */
+  readonly crewTokenExhausted?: Readonly<Partial<Record<string, boolean>>>;
   readonly mapPosition: {
     readonly q: number;
     readonly r: number;
@@ -22,4 +29,6 @@ export interface ViewerFleetView {
   readonly seat: SeatNumber;
   readonly ships: readonly FleetShipView[];
   readonly selectedInstanceId: string;
+  /** Fleet-wide Trade / Interact / Tactical (`ACT-1`). */
+  readonly generalActionTokens: readonly ViewerActionTokenView[];
 }

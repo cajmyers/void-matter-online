@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ZoneTabRail } from "../game/ZoneTabRail";
 import type { ZoneTabDockTab } from "../game/ZoneTabDock";
 import { galleryCrewCardsById } from "../../fixtures/zoneFixtures";
 import type { ViewerFleetView } from "../../view/fleetView";
 import type { TableCardInspectTarget } from "../../view/marketCardInspect";
 import { buildFleetDockTabs, defaultFleetDockTab } from "./fleetDockTabs";
+import { FleetDockShipRail } from "./FleetDockShipRail";
+import { FleetGeneralActionTokens } from "./FleetGeneralActionTokens";
+import { FleetTurnControls } from "./FleetTurnControls";
 import styles from "./TableFleetDock.module.css";
 
 export function TableFleetDock({
@@ -15,6 +17,10 @@ export function TableFleetDock({
   onInspectCard,
   onRequestClosePeer,
   externalCloseSignal,
+  showTurnControls = false,
+  undoLocked,
+  onPass,
+  onUndo,
 }: {
   readonly fleet: ViewerFleetView;
   readonly overlayHostRef: RefObject<HTMLElement | null>;
@@ -23,15 +29,26 @@ export function TableFleetDock({
   /** Markets dock bumps this when a market tab opens so the fleet overlay closes. */
   readonly externalCloseSignal?: number;
   readonly onRequestClosePeer?: () => void;
+  readonly showTurnControls?: boolean;
+  readonly undoLocked?: boolean;
+  readonly onPass?: () => void;
+  readonly onUndo?: () => void;
 }) {
   const barRef = useRef<HTMLElement>(null);
-  const tabs = useMemo(
-    () => buildFleetDockTabs(fleet, galleryCrewCardsById, onInspectCard),
-    [fleet, onInspectCard],
-  );
   const defaultTabId = defaultFleetDockTab(fleet);
   const [fleetOpen, setFleetOpen] = useState(false);
   const [activeTabId, setActiveTabId] = useState<string>(defaultTabId);
+  const tabs = useMemo(
+    () =>
+      buildFleetDockTabs(
+        fleet,
+        galleryCrewCardsById,
+        onInspectCard,
+        onActiveShip,
+        activeTabId,
+      ),
+    [activeTabId, fleet, onActiveShip, onInspectCard],
+  );
   const panelRef = useRef<HTMLDivElement>(null);
   const ignoreCloseUntil = useRef(0);
 
@@ -108,12 +125,17 @@ export function TableFleetDock({
       aria-label="Your fleet"
     >
       <div className={styles.navRow}>
-        <ZoneTabRail
+        <FleetDockShipRail
           tabs={tabs}
-          activeTabId={fleetOpen ? (active?.id ?? defaultTabId) : ""}
+          activeTabId={activeTabId}
+          fleetOpen={fleetOpen}
           onTabSelect={onTabSelect}
-          variant="toolbar"
-          ariaLabel="Fleet ships"
+          generalActions={<FleetGeneralActionTokens tokens={fleet.generalActionTokens} />}
+          turnControls={
+            showTurnControls ? (
+              <FleetTurnControls fleet={fleet} undoLocked={undoLocked} onPass={onPass} onUndo={onUndo} />
+            ) : undefined
+          }
         />
       </div>
       {fleetOpen && active && overlayHost

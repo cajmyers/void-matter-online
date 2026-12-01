@@ -1,0 +1,22 @@
+.slot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  min-height: calc(var(--fleet-dock-row-height, 3.75rem) + 2 * var(--spacing-1));
+  padding-inline: var(--gap-md);
+  margin-block: calc(-1 * var(--spacing-1));
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.slotCompact {
+  padding-inline: var(--gap-sm);
+}
+
+.line {
+  width: 1px;
+  flex: 0 0 1px;
+  align-self: stretch;
+  background: var(--palette-divider);
+}

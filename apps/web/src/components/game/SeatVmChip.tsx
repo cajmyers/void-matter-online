@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import { FirstPlayerToken } from "./Markers";
 import { SeatMark } from "./SeatMark";
 import type { SeatNumber } from "./resources";
@@ -16,6 +16,9 @@ export interface SeatVmChipProps {
   readonly active?: boolean;
   readonly firstPlayer?: boolean;
   readonly compact?: boolean;
+  /** Bot fleet overlay open for this seat. */
+  readonly fleetOpen?: boolean;
+  readonly onPress?: () => void;
 }
 
 export function SeatVmChip({
@@ -26,16 +29,25 @@ export function SeatVmChip({
   active = false,
   firstPlayer = false,
   compact = false,
+  fleetOpen = false,
+  onPress,
 }: SeatVmChipProps) {
   const style = {
     borderColor: `var(--game-seat-${seat})`,
     "--chip-seat": `var(--game-seat-${seat})`,
   } as CSSProperties;
-  const className = active ? `${styles.chip} ${styles.chipActive}` : styles.chip;
+  const className = [
+    onPress ? styles.chipButton : styles.chip,
+    active ? styles.chipActive : "",
+    fleetOpen ? styles.chipFleetOpen : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const tokenSize = compact ? 15 : 18;
   const markSize = compact ? 16 : 18;
-  return (
-    <div className={className} style={style}>
+
+  const body = (
+    <>
       <div className={styles.identityRow}>
         {firstPlayer ? <FirstPlayerToken size={tokenSize} /> : null}
         <SeatMark seat={seat} size={markSize} />
@@ -51,8 +63,28 @@ export function SeatVmChip({
         {seatColourName[seat]} seat
         {active ? ", active turn" : ""}
         {firstPlayer ? ", first player" : ""}
+        {onPress ? "; click to show fleet" : ""}
         {`, pool: ${formatFactionPoolForScreenReader(pool)}`}
       </span>
+    </>
+  );
+
+  if (onPress) {
+    const open = (event: MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      onPress();
+    };
+    return (
+      <button type="button" className={className} style={style} onClick={open} onContextMenu={open}>
+        {body}
+      </button>
+    );
+  }
+
+  return (
+    <div className={className} style={style}>
+      {body}
     </div>
   );
 }

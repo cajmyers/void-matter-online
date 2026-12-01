@@ -1,8 +1,13 @@
+import { playerShips } from "@void-matter/content";
 import type { GalleryCrewCard } from "../../fixtures/crewCardFixtures";
+import { ownerGalleryAssetCardsById } from "../../fixtures/sectorAssetCards";
+import { deriveFleetShipStats, formatFleetShipTabStats } from "../../view/fleetShipStats";
 import type { ViewerFleetView } from "../../view/fleetView";
 import type { TableCardInspectTarget } from "../../view/marketCardInspect";
 import type { ZoneTabDockTab } from "../game/ZoneTabDock";
 import { FleetShipInfoBox } from "./FleetShipInfoBox";
+import { FleetShipTabActions } from "./FleetShipTabActions";
+import { FleetShipTabDetail } from "./FleetShipTabDetail";
 
 const shipRim = "var(--game-ship-rim)";
 
@@ -10,21 +15,31 @@ export function buildFleetDockTabs(
   fleet: ViewerFleetView,
   crewById: Readonly<Record<string, GalleryCrewCard>>,
   onInspectCard?: (target: TableCardInspectTarget) => void,
+  onHighlightShip?: (instanceId: string) => void,
+  highlightedShipInstanceId?: string,
 ): readonly ZoneTabDockTab[] {
-  return fleet.ships.map((ship) => ({
+  return fleet.ships.map((ship) => {
+    const catalogue = playerShips.find((row) => row.id === ship.shipCatalogueId);
+    const stats = catalogue ? deriveFleetShipStats(catalogue, ship, ownerGalleryAssetCardsById) : undefined;
+  return {
     id: ship.instanceId,
     shortLabel: ship.displayName,
-    ariaLabel: ship.displayName,
+    ariaLabel: [ship.displayName, stats ? formatFleetShipTabStats(stats) : ""].filter(Boolean).join(". "),
     rim: shipRim,
+    tabDetail: <FleetShipTabDetail stats={stats} truncate />,
+    tabAside: <FleetShipTabActions ship={ship} crewById={crewById} />,
     panel: (
       <FleetShipInfoBox
         ship={ship}
         seat={fleet.seat}
         crewById={crewById}
         onInspectCard={onInspectCard}
+        highlighted={highlightedShipInstanceId !== undefined && highlightedShipInstanceId === ship.instanceId}
+        onHighlight={onHighlightShip ? () => onHighlightShip(ship.instanceId) : undefined}
       />
     ),
-  }));
+  };
+  });
 }
 
 export function defaultFleetDockTab(fleet: ViewerFleetView): string {

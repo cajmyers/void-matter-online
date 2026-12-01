@@ -3,7 +3,8 @@ import { Typography } from "../Typography/Typography";
 import { HexTileDetailPreview } from "../hex/HexTileFigure";
 import { axialKey } from "../hex/hexGeometry";
 import type { GameView } from "../../view/gameView";
-import { hexInspectorFacts, shipsOnHex } from "../../view/mapHexInspector";
+import { hexInspectorFacts } from "../../view/mapHexInspector";
+import { layoutShipsOnMap } from "../../view/shipHexLaneLayout";
 import type { MapHexView } from "../../view/mapView";
 import { mapTileViewToBody } from "../../view/mapHexPresentation";
 import { InspectorDiscoveryBonus, InspectorResourceAmounts } from "./InspectorResourceRow";
@@ -59,7 +60,10 @@ export function MapHexInspector({ hex, view, onClose }: MapHexInspectorProps) {
             ? `Outer Rim Nexus (seat ${hex.tile.seat})`
             : "Central Nexus";
   const facts = hexInspectorFacts(hex, view);
-  const shipsOnThisHex = useMemo(() => shipsOnHex(view.ships, hex.q, hex.r), [view.ships, hex.q, hex.r]);
+  const shipsOnThisHex = useMemo(() => {
+    const laidOut = layoutShipsOnMap(view.ships);
+    return laidOut.filter((ship) => ship.q === hex.q && ship.r === hex.r);
+  }, [view.ships, hex.q, hex.r]);
   const gatesByTile = useMemo(
     () => new Map(view.map.map((row) => [axialKey(row.q, row.r), row.gates] as const)),
     [view.map],
@@ -96,7 +100,7 @@ export function MapHexInspector({ hex, view, onClose }: MapHexInspectorProps) {
               seat: ship.seat,
               pinned: ship.pinned,
               selected: ship.selected,
-              laneOffset: ship.laneOffset,
+              laneUnit: ship.laneUnit,
             }))}
           />
         </div>

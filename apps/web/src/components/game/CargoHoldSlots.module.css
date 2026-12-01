@@ -1,0 +1,32 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.shipRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+
+.shipLabel {
+  color: var(--palette-text-secondary);
+}
+
+.slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+}
+
+.slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px dashed var(--palette-warning-main);
+  border-radius: var(--shape-border-radius-sm);
+  background: color-mix(in srgb, var(--palette-warning-main) 8%, transparent);
+}

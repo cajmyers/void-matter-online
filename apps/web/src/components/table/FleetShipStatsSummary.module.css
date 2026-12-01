@@ -2,8 +2,9 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap-sm);
-  margin-top: var(--spacing-1);
   padding: var(--spacing-1) var(--spacing-1-5);
+  width: 100%;
+  box-sizing: border-box;
   border-radius: var(--shape-border-radius-md);
   border: 1px solid color-mix(in srgb, var(--fleet-seat) 35%, var(--palette-divider));
   background: color-mix(in srgb, var(--palette-background-elevated) 72%, transparent);
