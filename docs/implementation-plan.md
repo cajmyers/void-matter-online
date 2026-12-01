@@ -1,6 +1,6 @@
 # Void Matter Online: staged implementation plan
 
-Status: **draft v0.6.** Stage 0 is built locally; **1a** and **1b** are built (gallery complete through prompts and chrome); **1c is in progress** on `#/` (fixture-driven **economy** play table — see the progress table). **Combat UI** (including the combat log) is **deferred** to a separate page, not part of the 1c table exit. **1d–1f and Stage 2 onward are not started.** This plan sequences the work in `technical-proposal.md` section 11 (phases P0 to P6) and **pulls the look and feel forward to Stage 1**, before any rules code. It is a plan, not a ruling: `design-decisions.md` stays authoritative for rules, and `technical-proposal.md` and `tooling-decisions.md` stay authoritative for architecture and stack until you accept the departures listed in section 3.
+Status: **draft v0.7.** Stage 0 is built locally; **1a** and **1b** are built (gallery complete through prompts and chrome); **1c is in progress** on `#/` (fixture-driven **economy** play table — see the progress table). **Combat UI** (including the combat log) is **deferred** to a separate page, not part of the 1c table exit. **1d–1f and Stage 2 onward are not started.** This plan sequences the work in `technical-proposal.md` section 11 (phases P0 to P6) and **pulls the look and feel forward to Stage 1**, before any rules code. It is a plan, not a ruling: `design-decisions.md` stays authoritative for rules, and `technical-proposal.md` and `tooling-decisions.md` stay authoritative for architecture and stack until you accept the departures listed in section 3.
 
 Sizes are relative (S, M, L), as in the technical proposal. No dates.
 
@@ -146,7 +146,7 @@ Build `/dev/gallery`: every visual object in the game, in every state, from fixt
 
 **Prompt kinds to mock** (each is a prompt-host component the engine will later target, technical proposal section 6):
 
-1. Choose an action (Move, Trade, Interact kind, Tactical kind, free action, Pass) — with **Tactical sub-prompt** (Attack, Evade, **Repair**; plus component kinds such as Beam Projector when legal)
+1. Choose an action — **gallery mock** (token grid inside `PromptShell`). **On `#/`**, the same choices are the **fleet dock action icons** (`ActionTokenControl`: Move on the active ship tab, Trade / Interact / Tactical on the general cluster, officer tokens on the ship; `ACT-1`). Clicking a **ready** icon **starts** that action; **Pass** / **Undo** stay on the rail (`FleetTurnControls`), not in the prompt dock. The engine may still use `chooseAction` for bots and tests; human UX is **token-first**, then sub-prompts (Interact / Tactical kind, including **Repair** and component kinds such as Beam Projector when legal)
 2. Yes or no reaction (Decoy Launcher, Interceptor Rig, Temporal Echo, Repulsor Grid) with its cost and the **3-for-1 exchange** offered only when the exact resource is missing
 3. Pick one of N (card, market card, mission, crew, enemy target)
 4. Pick a hex (move destination, retreat destination, Nexus Hop destination, new ship placement `REC-1`; entering face-down may chain to item 5 in play)
@@ -175,17 +175,19 @@ Build `/`: the full play screen from a fixture, with a real **camera** (pan and 
 
 **Tile reveal and orient (owner).** Orientation is part of **move / uncover**, not a top-level action. The **board** carries the flip and which gate was entered; the prompt host shows rotation choices in a dock that must **not** hide that hex. Gallery item 5 is an isolated component mock; on `#/` and in **1d**, `orientTile` fixtures must include movement context (ship, entry edge, movement mode for `MAP-6` vs `MAP-7`). See `technical-proposal.md` section 9.2 (two-step reveal on the resolution stack).
 
+**Action tokens and prompts (owner).** On the economy table, **almost every prompt is a follow-up to clicking a ready action icon** on the fleet rail—not a second menu that re-lists Move / Trade / Interact / Tactical. Sub-prompts (pick hex, orient, pay cost, pick a card, damage choice, …) land in the **prompt host**; exhausted or illegal tokens stay **disabled on the rail**. **Exceptions:** **reaction** and other **interrupt** prompts mid-resolution; **Pass** / **Undo**; **confirm / abandon**; economy-agnostic chrome; and prompts on the **combat page**. When wiring the host, default fixtures should show a **token already pressed** and the **first sub-prompt**, not gallery item 1 alone.
+
 | Region | Contents | Notes |
 |---|---|---|
 | Board (centre) | Pointy-top hex map, SVG, camera-driven | **4-seat** from Appendix A in the fixture; **3-seat** candidates (`Q18`) not yet |
 | Top bar | game round, phase and step, first-player token, whose turn, every seat's VM and completed missions (public, no extra warning, section "Game end") | **Phase + VM tracker** built; first-player on tracker; maintenance step not shown; game-end chrome not built |
 | Rival strips | One per bot: colour, VM, pool and cargo (public, `INF-1`), fleet summary, tokens ready or passed | **VM tracker** (pool) + **fleet overlay** (ship cargo on cards); no rival strip bar |
 | Player mat (bottom) | **Pool** and **cargo** drawn as two clearly different stores, action tokens, held missions (cap 3), set-aside reward cards | **Missions + uninstalled components** on mat; **pool/cargo split elsewhere** (see cargo-vs-pool note above) — not a 1c blocker |
-| Fleet panel | Ship cards for the selected fleet with slots in halves, hull cubes, crew | **Built** (overlay from bottom rail; stats as filled/capacity; **cargo holds**; board highlight) |
+| Fleet panel | Ship cards for the selected fleet with slots in halves, hull cubes, crew | **Built** (overlay from bottom rail; stats as filled/capacity; **cargo holds**; board highlight). **Action icons** on rail (**visual only** until prompt host)—intended **entry** for human actions (`ACT-1`) |
 | Markets drawer | Four sector markets (with the start Nexus's markets highlighted, `MAP-3`, `MAP-4`), crew, missions | **Built** (bottom drawer; Nexus tab context from viewer ship) |
 | Inspector | Hover or select any card, tile or ship for a zoomed view, with the ruling text that applies | **Hex + card + discard** built (right-click hex; inspect cards from markets/mat/fleet) |
 | Log | Combat and event log rows grouped by cause | **Deferred** — **combat screen** only (1b `CombatLog` / `CombatLogRow`; not a 1c `#/` requirement) |
-| Prompt host | The pending prompt, docked so it never hides the board region it asks about | **Not on table** (gallery mocks only). **`orientTile`:** rotation controls only; flip and entry context stay on the board (see tile reveal note above) |
+| Prompt host | The pending prompt, docked so it never hides the board region it asks about | **Not on table** (gallery mocks only). **Sub-prompts only** on `/`—not a duplicate token picker (see action-tokens note). **`orientTile`:** rotation controls only; flip and entry context stay on the board |
 
 Two deferred decisions get answered here, by looking:
 
