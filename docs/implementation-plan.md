@@ -1,6 +1,6 @@
 # Void Matter Online: staged implementation plan
 
-Status: **draft v0.2.** Stage 0 is built locally; sub-stage **1a is built** and still refined with the owner; sub-stage **1b slices 1–2 are built** (tiles, tokens, ships, cards at hand and inspect widths); **1b slice 3 onward, 1c to 1f, and Stage 2 onward are not started** (see the progress table). This plan sequences the work in `technical-proposal.md` section 11 (phases P0 to P6) and **pulls the look and feel forward to Stage 1**, before any rules code. It is a plan, not a ruling: `design-decisions.md` stays authoritative for rules, and `technical-proposal.md` and `tooling-decisions.md` stay authoritative for architecture and stack until you accept the departures listed in section 3.
+Status: **draft v0.3.** Stage 0 is built locally; **1a** and **1b** are built (gallery complete through prompts and chrome); **1c is in progress** on `#/` (fixture-driven 4-seat play table — see the progress table). **1d–1f and Stage 2 onward are not started.** This plan sequences the work in `technical-proposal.md` section 11 (phases P0 to P6) and **pulls the look and feel forward to Stage 1**, before any rules code. It is a plan, not a ruling: `design-decisions.md` stays authoritative for rules, and `technical-proposal.md` and `tooling-decisions.md` stay authoritative for architecture and stack until you accept the departures listed in section 3.
 
 Sizes are relative (S, M, L), as in the technical proposal. No dates.
 
@@ -11,7 +11,10 @@ Sizes are relative (S, M, L), as in the technical proposal. No dates.
 | 0 Scaffold and preview deploy | **Built locally** (scaffold, `firebase.json` → `apps/web/dist`, old `public/` removed; `pnpm test`, `lint`, `typecheck` pass). **Not done:** first `pnpm deploy:preview` (needs Firebase login in the README). Until then, `void-matter-online.web.app` still serves the pre-scaffold placeholder, not this app. |
 | 1a Style direction | **Holo tactical chosen; the other two themes are deleted.** Owner action icons and resource tokens are in. `#/dev/style`: tokens, vision simulator, game palette, motion samples, and a **2-seat specimen board** from real fixtures (owner planet/Nexus/anomaly art, pinned rival ships, damage-choice prompt mock). Hex **selected** (Vulkan's Forge) and **hover** rim on interactive tiles. Still refined one area at a time with the owner. |
 | 1b Component gallery | **Built** at `#/dev/gallery` (slices 1–3): resources and markers; action tokens (general and officer, ready and exhausted); **tiles** (face-down, both Nexus kinds, all 20 planets, locked areas, all 22 Anomalies with owner art, rotation, full/half/no connections) at **board scale and inspector detail scale** for every tile kind; ships (four seat colours, hovered, selected, pinned); **cards** (`CardScalesFigure`, 118px hand / 220px inspect): **`AssetCard` S1–S4 complete**; **`CrewCard` complete** (`#/dev/crew-cards`); **`MissionCard` complete** (`#/dev/mission-cards`, slice + catalogue); **`EnemyCard` complete** — 9 types, 3 factions, hero + faction face textures, level reward icons on art rail (`#/dev/enemy-cards`); **`ShipCard` complete** — Nomad-class Corvette from `player-ships.json`, build cost rail, slot capacity icon, meta bar like enemies (`#/dev/ship-cards`). Gallery Cards section links to full enemy and ship catalogues; sector one-offs plus crew/mission samples; slice **deck backs** (owner art). **No reference cards** (print-only). Sector type lists: `#/dev/s1-cards` … `s4-cards`. **Zones (built):** `MarketZonePanel`, sector/crew/mission markets, deck + discard piles, `ZoneTabDock` tab bar (merged with panel) (`#/dev/gallery` §Zones). **Dice (built):** `CombatDie` — faces 1–6, resting/thrown, success/fail, `rerolled` yellow outline (`#/dev/gallery` §Dice). **Chrome (built):** phase banner, VM tracker, turn indicator, pass/undo (`UX-2`), playback speed/skip, combat log rows (`#/dev/gallery` §Chrome). **Prompts (built):** 14 prompt-host mocks (`#/dev/gallery` §Prompts). |
-| 1c to 1f | Not started |
+| 1c The table (`#/`) | **In progress.** Single fixture `midGame4SeatView` (4-seat `MAP-4` board, revealed mix, mid-game round 4 Action). **Board:** SVG map, pan/zoom camera (`BoardViewport`), GPU scale while wheeling then sharp SVG raster after settle; auto **ship lanes** on crowded hexes; Nexus **sector rim colours** (`MAP-4`), central white, N4 fixed grey; ship select on map from fleet or bot panels. **HUD:** logo, compact phase banner, **VM tracker** (active/first player; bot seats open fleet overlay). **Docks:** bottom **fleet rail** (ship tabs, installed stacks, general action tokens, Pass/Undo when viewer's turn); **markets** tab dock with Nexus-context tabs (`MAP-3`/`MAP-4`); **player mat** (held missions + uninstalled components, **collapsed by default**). **Inspectors:** right-click hex; market card and discard inspectors. **Bots (`INF-1`):** full public ship detail overlay from HUD chips (not a rival strip). **Fixture tests:** map badge count per seat, `fleetShipLegality`. **Not on `/` yet:** table **combat/event log**, docked **prompt host**, full pool-vs-cargo player mat, rival pool/cargo strip, **3-seat board** candidates (`Q18`), Maintenance step in chrome, scenario switcher (→ **1d**). |
+| 1d Scenario switcher | Not started |
+| 1e Motion lab (`#/dev/lab`) | Not started (route exists; lab not built) |
+| 1f Sign-off | Not started |
 | 2 onward | Not started |
 
 ---
@@ -163,17 +166,19 @@ Exit: the gallery renders everything above in the chosen theme, with no layout b
 
 Build `/`: the full play screen from a fixture, with a real **camera** (pan and zoom) as the single source of truth for world coordinates (`technical-proposal.md` section 6, so a later Pixi layer reads the same camera).
 
+**As built (partial).** `TablePage` at `#/` drives one hand-authored `GameView` (`midGame4SeatView`): types in `apps/web/src/view/` (`gameView`, `fleetView`, `playerMatView`, `rivalStripView`, `tableMarketsContext`, …) and fixtures under `fixtures/scenarios/`. The board is `GameBoard` inside `BoardViewport` (drag pan, wheel zoom with deferred HiDPI re-raster). Fleet and markets use floating overlays on the playfield; bot fleets use `BotFleetOverlayLayer` from `VmTrackerRow` seat chips. Card/tile/ship inspect uses gallery card components at inspect width. Pass/Undo and tokens are **visual only** (no `Decision` callback yet). See the progress table row **1c** for the open checklist.
+
 | Region | Contents | Notes |
 |---|---|---|
-| Board (centre) | Pointy-top hex map, SVG, camera-driven | 2-seat and 4-seat layouts from Appendix A; the 3-seat board is shown in **several candidate staggers** (see below) |
-| Top bar | game round, phase and step, first-player token, whose turn, every seat's VM and completed missions (public, no extra warning, section "Game end") | |
-| Rival strips | One per bot: colour, VM, pool and cargo (public, `INF-1`), fleet summary, tokens ready or passed | Collapsible |
-| Player mat (bottom) | **Pool** and **cargo** drawn as two clearly different stores, action tokens, held missions (cap 3), set-aside reward cards | Resolves `design-decisions.md` section 9 item 4, "how the interface shows the two stores" |
-| Fleet panel | Ship cards for the selected fleet with slots in halves, hull cubes, crew | |
-| Markets drawer | Four sector markets (with the start Nexus's markets highlighted, `MAP-3`, `MAP-4`), crew, missions | Opens when a ship is at a Nexus |
-| Inspector | Hover or select any card, tile or ship for a zoomed view, with the ruling text that applies | |
-| Log | Combat and event log rows grouped by cause | |
-| Prompt host | The pending prompt, docked so it never hides the board region it asks about | |
+| Board (centre) | Pointy-top hex map, SVG, camera-driven | **4-seat** from Appendix A in the fixture; **3-seat** candidates (`Q18`) not yet |
+| Top bar | game round, phase and step, first-player token, whose turn, every seat's VM and completed missions (public, no extra warning, section "Game end") | **Phase + VM tracker** built; first-player on tracker; maintenance step not shown; game-end chrome not built |
+| Rival strips | One per bot: colour, VM, pool and cargo (public, `INF-1`), fleet summary, tokens ready or passed | **Replaced for now** by VM tracker chips + fleet overlay (pool/cargo strip not on table) |
+| Player mat (bottom) | **Pool** and **cargo** drawn as two clearly different stores, action tokens, held missions (cap 3), set-aside reward cards | **Missions + uninstalled components** only; pool/cargo/set-aside/reward layout **not** built (`Q` on two stores still open) |
+| Fleet panel | Ship cards for the selected fleet with slots in halves, hull cubes, crew | **Built** (overlay from bottom rail; stats as filled/capacity; board highlight) |
+| Markets drawer | Four sector markets (with the start Nexus's markets highlighted, `MAP-3`, `MAP-4`), crew, missions | **Built** (bottom drawer; Nexus tab context from viewer ship) |
+| Inspector | Hover or select any card, tile or ship for a zoomed view, with the ruling text that applies | **Hex + card + discard** built (right-click hex; inspect cards from markets/mat/fleet) |
+| Log | Combat and event log rows grouped by cause | **Not on table** (gallery rows only) |
+| Prompt host | The pending prompt, docked so it never hides the board region it asks about | **Not on table** (gallery mocks only) |
 
 Two deferred decisions get answered here, by looking:
 
