@@ -15,12 +15,7 @@ const icons: Readonly<Record<ActionTokenKind, string>> = {
   tactical: tacticalIcon,
 };
 
-const labels: Readonly<Record<ActionTokenKind, string>> = {
-  move: "Move",
-  trade: "Trade",
-  interact: "Interact",
-  tactical: "Tactical",
-};
+import { actionTokenAriaLabel, actionTokenTitle } from "./actionTokenLabel";
 
 export interface ActionTokenProps {
   readonly kind: ActionTokenKind;
@@ -28,9 +23,17 @@ export interface ActionTokenProps {
   /** An officer token belongs to one ship (ACT-1) and is drawn with a pip. */
   readonly officer?: boolean;
   readonly size?: number;
+  /** When true, parent control owns the accessible name (e.g. action button in fleet dock). */
+  readonly decorative?: boolean;
 }
 
-export function ActionToken({ kind, exhausted = false, officer = false, size = 36 }: ActionTokenProps) {
+export function ActionToken({
+  kind,
+  exhausted = false,
+  officer = false,
+  size = 36,
+  decorative = false,
+}: ActionTokenProps) {
   const className = [styles.token, styles[kind], exhausted ? styles.exhausted : styles.ready].join(" ");
   const glyphSize = Math.round(size * 0.62);
   const glyphStyle = {
@@ -38,13 +41,15 @@ export function ActionToken({ kind, exhausted = false, officer = false, size = 3
     height: glyphSize,
     "--action-icon": `url(${icons[kind]})`,
   } as CSSProperties;
+  const ariaLabel = actionTokenAriaLabel(kind, exhausted, { officer });
+  const title = actionTokenTitle(kind, exhausted, { officer });
   return (
     <span
       className={className}
       style={{ width: size, height: size }}
-      role="img"
-      aria-label={`${labels[kind]} token, ${exhausted ? "exhausted" : "ready"}${officer ? ", officer" : ""}`}
-      title={`${labels[kind]}: ${exhausted ? "exhausted" : "ready"}${officer ? " (officer, one ship only)" : ""}`}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "img", "aria-label": ariaLabel, title })}
     >
       <span className={styles.glyph} style={glyphStyle} aria-hidden="true" />
       {officer ? <span className={styles.pip} aria-hidden="true" /> : null}

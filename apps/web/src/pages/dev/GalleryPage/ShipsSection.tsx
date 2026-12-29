@@ -28,7 +28,11 @@ export function ShipsSection() {
         <Typography variant="overline">States</Typography>
         <div className={styles.grid}>
           <TileFigure name="Idle" tiles={[{ body: plain, ship: { seat: 1 } }]} />
-          <TileFigure name="Hovered" tiles={[{ body: plain, ship: { seat: 1, hovered: true } }]} />
+          <TileFigure
+            name="Hovered"
+            note="Filled primary halo (prompt or fleet tab hover)"
+            tiles={[{ body: plain, ship: { seat: 1, hovered: true } }]}
+          />
           <TileFigure name="Selected" tiles={[{ body: plain, ship: { seat: 1, selected: true } }]} />
           <TileFigure name="Pinned" note="Dashed ring (blockade or Evade rules)" tiles={[{ body: plain, ship: { seat: 1, pinned: true } }]} />
           <TileFigure name="Pinned and selected" tiles={[{ body: plain, ship: { seat: 1, pinned: true, selected: true } }]} />

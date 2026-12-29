@@ -12,8 +12,8 @@ export interface CargoCapacityRowProps {
   readonly cubeSize?: number;
   /** When set, slots show stable random resource cubes (preview). */
   readonly fillSeed?: string;
-  /** Explicit fill; overrides {@link fillSeed}. */
-  readonly resources?: readonly ResourceId[];
+  /** Explicit fill per slot; overrides {@link fillSeed}. Omit or undefined slot = empty hold. */
+  readonly resources?: readonly (ResourceId | undefined)[];
 }
 
 /** Cargo capacity slots (empty in play; optional preview fill for gallery). */
@@ -40,7 +40,7 @@ export function CargoCapacityRow({
             className={compact ? `${styles.cargoSlot} ${styles.cargoSlotCompact}` : styles.cargoSlot}
             style={{ width: slotSize, height: slotSize }}
           >
-            {fill ? (
+            {fill?.[index] ? (
               <ResourceCube resource={fill[index]!} size={cubeSize} />
             ) : (
               <span className={styles.cargoSlotVoid} aria-hidden />

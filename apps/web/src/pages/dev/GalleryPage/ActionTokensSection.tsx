@@ -11,8 +11,10 @@ export function ActionTokensSection() {
     <section className={styles.section} id="action-tokens">
       <Typography variant="h3">Action tokens</Typography>
       <Typography variant="body2">
-        Trade, Interact and Tactical are general (faction) tokens. Only Move belongs to a ship, and an officer token is
-        bound to one ship and drawn with a pip (<code>ACT-1</code>).
+        Trade (harvest and deliver at a planet), Interact (buy cards and other effects at a Nexus), and Tactical are
+        general (faction) tokens.
+        Only Move belongs to a ship, and an officer token is bound to one ship and drawn with a pip (
+        <code>ACT-1</code>).
       </Typography>
 
       <div className={styles.group}>

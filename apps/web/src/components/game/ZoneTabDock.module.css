@@ -1,0 +1,22 @@
+.dock {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-self: flex-start;
+  align-items: flex-start;
+  width: max-content;
+  max-width: 100%;
+}
+
+.heading {
+  margin-bottom: var(--gap-sm);
+  color: var(--palette-text-secondary);
+}
+
+.tabRailHost {
+  width: 100%;
+}
+
+.panelHost {
+  width: 100%;
+}

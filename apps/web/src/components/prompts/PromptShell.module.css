@@ -1,0 +1,28 @@
+.shell {
+  width: 100%;
+  max-width: 520px;
+  box-shadow: var(--panel-shadow), var(--glow-primary);
+}
+
+.fitContent {
+  width: max-content;
+  max-width: min(calc(100vw - var(--spacing-4)), 28rem);
+}
+
+.headline {
+  color: var(--palette-text-primary);
+}
+
+.lead {
+  color: var(--palette-text-secondary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.hint {
+  color: var(--palette-text-secondary);
+}

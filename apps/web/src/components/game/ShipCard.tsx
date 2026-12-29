@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { ResourceCost } from "@void-matter/content";
 import { shipCardFaceTexture, shipCardHeroArt } from "./assetCardArt";
 import { assetCardAttackDieSize, assetCardCargoSlotOuterSize, assetCardCostCubeSize } from "./assetCardSizing";
+import { ActionToken } from "./ActionToken";
 import { CargoCapacityRow } from "./CargoCapacityRow";
 import {
   enemyWeaponArchetypeLabel,
@@ -12,8 +13,14 @@ import { AttackDiceRow } from "./AttackDiceRow";
 import { HullDamageSlots } from "./HullTrack";
 import { PlayingCardShell } from "./PlayingCardShell";
 import { ResourceCostBadge } from "./ResourceCostBadge";
-import { shipCardHullSlotSizePx, shipCardRegionHeights, shipUpgradeSlotMarkerSizePx } from "./shipCardLayout";
+import {
+  shipCardHullSlotSizePx,
+  shipCardMoveTokenSizePx,
+  shipCardRegionHeights,
+  shipUpgradeSlotMarkerSizePx,
+} from "./shipCardLayout";
 import { UpgradeSlotMarker } from "./UpgradeSlotMarker";
+import type { ResourceId } from "./resources";
 import { Typography } from "../Typography/Typography";
 import styles from "./ShipCard.module.css";
 import assetStyles from "./AssetCard.module.css";
@@ -37,6 +44,8 @@ export interface ShipCardProps {
   readonly width?: number;
   /** Damage cubes already on the hull (in play). */
   readonly damage?: number;
+  /** Filled cargo holds (one resource per slot; length ≤ {@link cargo}). */
+  readonly cargoHoldSlots?: readonly (ResourceId | undefined)[];
 }
 
 /** Player ship card (`SLT-1` capacity on art; build cost rail). */
@@ -53,12 +62,14 @@ export function ShipCard({
   upgradeSlotCount,
   width = 156,
   damage = 0,
+  cargoHoldSlots,
 }: ShipCardProps) {
   const { artPlateMinHeight, compact, detail } = shipCardRegionHeights(width);
   const faceTextureUrl = shipCardFaceTexture(shipId);
   const illustrationUrl = shipCardHeroArt(shipId);
   const costSize = assetCardCostCubeSize(width);
   const slotMarkerSize = shipUpgradeSlotMarkerSizePx(width);
+  const moveTokenSize = shipCardMoveTokenSizePx(width);
   const hullSlotSize = shipCardHullSlotSizePx(width);
   const showHullSlots = !compact && hull > 0 && hullSlotSize > 0;
   const parsedWeaponGroups = parseEnemyWeaponsLine(weapons);
@@ -79,7 +90,7 @@ export function ShipCard({
       width={width}
       faceTextureUrl={faceTextureUrl}
       layoutStyle={layoutStyle}
-      ariaLabel={`${title}, ${subtitle}, speed ${speed}, hull ${hull}, ${upgradeSlotCount} upgrade slots`}
+      ariaLabel={`${title}, ${subtitle}, speed ${speed}, hull ${hull}, Move action token, ${upgradeSlotCount} upgrade slots`}
       className={[
         styles.card,
         compact && styles.compact,
@@ -119,6 +130,9 @@ export function ShipCard({
         ) : (
           <div className={styles.heroPlaceholder} aria-hidden />
         )}
+        <div className={styles.moveTokenOnArt} aria-label="Move action token">
+          <ActionToken kind="move" size={moveTokenSize} />
+        </div>
       </div>
 
       {compact ? null : (
@@ -171,6 +185,7 @@ export function ShipCard({
                 compact={compact}
                 slotSize={cargoSlotSize}
                 cubeSize={cargoCubeSize}
+                resources={cargoHoldSlots}
               />
             </div>
           ) : null}
