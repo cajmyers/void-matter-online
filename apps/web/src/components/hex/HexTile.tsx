@@ -687,8 +687,10 @@ export function ShipBadge({
   const trail = radius * 4.4;
   const glow = { "--ship": `var(--game-seat-${seat})` } as CSSProperties;
   const style = { ...glow, pointerEvents: pointerEvents ? undefined : "none" } as CSSProperties;
+  const emphasized = hovered || selected;
   const className = [
     styles.ship,
+    emphasized ? styles.shipEmphasis : "",
     pointerEvents && (onPointerEnter || onPointerUp) ? styles.shipInteractive : "",
   ]
     .filter(Boolean)
@@ -708,7 +710,8 @@ export function ShipBadge({
         <polygon points={`0,${-radius * 0.55} ${-trail},0 0,${radius * 0.55}`} fill={`url(#vm-trail-${seat})`} />
       </g>
       {pinned ? <circle r={radius + 5} className={styles.pinned} /> : null}
-      {selected || hovered ? <circle r={radius + 7} className={styles.selectRing} /> : null}
+      {hovered && !selected ? <circle r={radius + 9} className={styles.hoverRing} /> : null}
+      {selected ? <circle r={radius + 9} className={styles.selectRing} /> : null}
       <circle r={radius} style={{ fill: `var(--game-seat-${seat})` }} className={styles.shipDisc} />
       <g transform={`translate(${-radius * 0.62} ${-radius * 0.62}) scale(${(radius * 1.24) / 24})`}>
         <path d={seatShapePath(seat)} style={{ fill: `var(--game-seat-${seat}-contrast)` }} />

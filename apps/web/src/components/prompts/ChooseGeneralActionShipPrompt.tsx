@@ -6,6 +6,7 @@ export interface ChooseGeneralActionShipPromptProps {
   readonly actionLabel: string;
   readonly ships: readonly { readonly instanceId: string; readonly shipName: string }[];
   readonly onPickShip?: (instanceId: string) => void;
+  readonly onHoverShip?: (instanceId: string | null) => void;
   readonly onCancel?: () => void;
 }
 
@@ -14,13 +15,21 @@ export function ChooseGeneralActionShipPrompt({
   actionLabel,
   ships,
   onPickShip,
+  onHoverShip,
   onCancel,
 }: ChooseGeneralActionShipPromptProps) {
   return (
     <PromptShell fitContent title={actionLabel} headline={`${actionLabel}: choose a ship`}>
       <div className={shared.actionsStacked}>
         {ships.map((ship) => (
-          <Button key={ship.instanceId} type="button" variant="outlined" onClick={() => onPickShip?.(ship.instanceId)}>
+          <Button
+            key={ship.instanceId}
+            type="button"
+            variant="outlined"
+            onClick={() => onPickShip?.(ship.instanceId)}
+            onPointerEnter={() => onHoverShip?.(ship.instanceId)}
+            onPointerLeave={() => onHoverShip?.(null)}
+          >
             {ship.shipName}
           </Button>
         ))}

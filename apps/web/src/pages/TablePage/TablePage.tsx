@@ -137,6 +137,7 @@ export default function TablePage() {
   const dismissPrompt = useCallback(() => {
     setActionPrompt(null);
     setMoveDestinationHex(null);
+    setHoveredShipInstanceId(null);
   }, []);
 
   const shipPickPrompt = actionPrompt?.kind === "chooseGeneralActionShip" ? actionPrompt : undefined;
@@ -491,6 +492,7 @@ export default function TablePage() {
             onTradeCancel={dismissPrompt}
             onInteractCancel={dismissPrompt}
             onChooseGeneralActionShip={onChooseGeneralActionShip}
+            onChooseGeneralActionShipHover={onHoverShip}
             onChooseGeneralActionShipCancel={dismissPrompt}
           />
           </div>

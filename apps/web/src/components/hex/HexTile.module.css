@@ -140,6 +140,10 @@
   filter: drop-shadow(0 0 4px var(--ship));
 }
 
+.shipEmphasis {
+  filter: drop-shadow(0 0 4px var(--ship)) drop-shadow(0 0 10px var(--game-state-selected));
+}
+
 .shipInteractive {
   cursor: pointer;
 }
@@ -150,14 +154,14 @@
 }
 
 .hoverRing {
-  fill: none;
-  stroke: var(--palette-text-primary);
-  stroke-width: 1.5;
-  opacity: 0.85;
+  fill: color-mix(in srgb, var(--game-state-selected) 32%, transparent);
+  stroke: var(--game-state-selected);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px var(--game-state-selected));
 }
 
 .selectRing {
-  fill: none;
+  fill: color-mix(in srgb, var(--game-state-selected) 32%, transparent);
   stroke: var(--game-state-selected);
   stroke-width: 2.6;
   filter: drop-shadow(0 0 5px var(--game-state-selected));

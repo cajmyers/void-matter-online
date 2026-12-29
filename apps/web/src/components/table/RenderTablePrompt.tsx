@@ -17,6 +17,7 @@ export interface RenderTablePromptProps {
   readonly onTradeCancel?: () => void;
   readonly onInteractCancel?: () => void;
   readonly onChooseGeneralActionShip?: (instanceId: string) => void;
+  readonly onChooseGeneralActionShipHover?: (instanceId: string | null) => void;
   readonly onChooseGeneralActionShipCancel?: () => void;
 }
 
@@ -31,6 +32,7 @@ export function RenderTablePrompt({
   onTradeCancel,
   onInteractCancel,
   onChooseGeneralActionShip,
+  onChooseGeneralActionShipHover,
   onChooseGeneralActionShipCancel,
 }: RenderTablePromptProps) {
   switch (prompt.kind) {
@@ -60,6 +62,7 @@ export function RenderTablePrompt({
           actionLabel={prompt.actionLabel}
           ships={prompt.ships}
           onPickShip={onChooseGeneralActionShip}
+          onHoverShip={onChooseGeneralActionShipHover}
           onCancel={onChooseGeneralActionShipCancel}
         />
       );

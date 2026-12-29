@@ -50,7 +50,13 @@ function GameBoardInner({
   const { zoom, interactiveZoom } = useBoardCamera();
   const rasterDpr = boardRasterDpr();
   const layoutZoom = boardRasterZoomScale(zoom, interactiveZoom);
-  const shipsOnBoard = useMemo(() => layoutShipsOnMap(view.ships), [view.ships]);
+  const shipsOnBoard = useMemo(() => {
+    const laidOut = layoutShipsOnMap(view.ships);
+    if (hoveredShipInstanceId == null) return laidOut;
+    const without = laidOut.filter((ship) => ship.instanceId !== hoveredShipInstanceId);
+    const hovered = laidOut.find((ship) => ship.instanceId === hoveredShipInstanceId);
+    return hovered ? [...without, hovered] : laidOut;
+  }, [hoveredShipInstanceId, view.ships]);
   const placed = useMemo(
     () =>
       view.map.map((hex) => {
