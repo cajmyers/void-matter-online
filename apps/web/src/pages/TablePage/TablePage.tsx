@@ -21,7 +21,14 @@ import { devPagesEnabled } from "../../app/devPages";
 import { DevPagesMenu } from "../../app/DevPagesMenu";
 import { appNavLinks } from "../../app/navLinks";
 import { useHashRoute } from "../../app/useHashRoute";
-import { midGame4SeatView } from "../../fixtures/scenarios/midGame4Seat";
+import { midGame4SeatHiddenTileAt, midGame4SeatView } from "../../fixtures/scenarios/midGame4Seat";
+import {
+  cancelTableOrientTile,
+  confirmTableMoveDestination,
+  confirmTableOrientTile,
+  previewOrientRotationOnMap,
+} from "../../view/applyTableMove";
+import type { GameView } from "../../view/gameView";
 import type { ActionTokenKind } from "../../components/game/resources";
 import type { SeatPublicView } from "../../view/gameView";
 import { buildMoveDestinationPrompt } from "../../view/buildMoveDestinationPrompt";
@@ -61,7 +68,8 @@ export default function TablePage() {
   const tableRegionRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef<HTMLElement>(null);
   const path = useHashRoute();
-  const view = midGame4SeatView;
+  const [tableView, setTableView] = useState<GameView>(() => midGame4SeatView);
+  const view = tableView;
   const devLinks = appNavLinks;
   const [inspectorHex, setInspectorHex] = useState<MapHexView | null>(null);
   const [inspectorCard, setInspectorCard] = useState<TableCardInspectTarget | null>(null);
@@ -136,6 +144,17 @@ export default function TablePage() {
 
   const dismissPrompt = useCallback(() => {
     setActionPrompt(null);
+    setMoveDestinationHex(null);
+    setHoveredShipInstanceId(null);
+  }, []);
+
+  const dismissActionPrompt = useCallback(() => {
+    setActionPrompt((current) => {
+      if (current?.kind === "orientTile") {
+        setTableView((prior) => cancelTableOrientTile(prior, current));
+      }
+      return null;
+    });
     setMoveDestinationHex(null);
     setHoveredShipInstanceId(null);
   }, []);
@@ -397,6 +416,73 @@ export default function TablePage() {
 
   const moveDestinationLabel = moveDestinationHex ? mapHexTitle(moveDestinationHex) : undefined;
 
+  const orientPrompt = actionPrompt?.kind === "orientTile" ? actionPrompt : undefined;
+
+  const onMoveConfirm = useCallback(() => {
+    if (!movePrompt || !moveDestinationHex || movePrompt.moveBlocked) {
+      return;
+    }
+    const result = confirmTableMoveDestination(
+      tableView,
+      movePrompt,
+      { q: moveDestinationHex.q, r: moveDestinationHex.r },
+      midGame4SeatHiddenTileAt,
+    );
+    setTableView(result.view);
+    const nextPrompt = result.nextPrompt;
+    if (nextPrompt?.kind === "orientTile") {
+      const orientHex = result.view.map.find(
+        (hex) => hex.q === nextPrompt.hexQ && hex.r === nextPrompt.hexR,
+      );
+      setMoveDestinationHex(orientHex ?? null);
+    } else {
+      setMoveDestinationHex(null);
+      setHoveredShipInstanceId(null);
+    }
+    setActionPrompt(nextPrompt);
+  }, [moveDestinationHex, movePrompt, tableView]);
+
+  const onOrientSelectRotation = useCallback((steps: number) => {
+    setActionPrompt((current) => {
+      if (current?.kind !== "orientTile") {
+        return current;
+      }
+      const nextPrompt = { ...current, selectedRotationSteps: steps };
+      setTableView((prior) => previewOrientRotationOnMap(prior, nextPrompt, steps));
+      return nextPrompt;
+    });
+  }, []);
+
+  const onOrientConfirm = useCallback(() => {
+    if (!orientPrompt) {
+      return;
+    }
+    setTableView((current) =>
+      confirmTableOrientTile(current, orientPrompt, orientPrompt.selectedRotationSteps),
+    );
+    setActionPrompt(null);
+    setMoveDestinationHex(null);
+    setHoveredShipInstanceId(null);
+  }, [orientPrompt]);
+
+  const onOrientCancel = useCallback(() => {
+    if (!orientPrompt) {
+      return;
+    }
+    setTableView((current) => cancelTableOrientTile(current, orientPrompt));
+    dismissPrompt();
+  }, [dismissPrompt, orientPrompt]);
+
+  const boardMoveDestinationHex = useMemo(() => {
+    if (orientPrompt) {
+      return { q: orientPrompt.hexQ, r: orientPrompt.hexR };
+    }
+    if (moveDestinationHex) {
+      return { q: moveDestinationHex.q, r: moveDestinationHex.r };
+    }
+    return undefined;
+  }, [moveDestinationHex, orientPrompt]);
+
   return (
     <div className={styles.page}>
       <svg width={0} height={0} style={{ position: "absolute" }} aria-hidden="true">
@@ -453,10 +539,8 @@ export default function TablePage() {
               selectableShipInstanceIds={selectableShipInstanceIds}
               viewerSeat={view.viewerSeat}
               onInspectHex={onInspectHex}
-              moveDestinationKeys={moveDestinationKeys}
-              moveDestinationHex={
-                moveDestinationHex ? { q: moveDestinationHex.q, r: moveDestinationHex.r } : undefined
-              }
+              moveDestinationKeys={movePrompt ? moveDestinationKeys : undefined}
+              moveDestinationHex={boardMoveDestinationHex}
               onPickMoveDestination={movePrompt ? onPickMoveDestination : undefined}
               tradeFocusKeys={tradeFocusKeys}
             />
@@ -483,11 +567,15 @@ export default function TablePage() {
           />
           <TablePromptDock
             prompt={pendingPrompt}
-            onDismiss={actionPrompt ? dismissPrompt : undefined}
+            onDismiss={actionPrompt ? dismissActionPrompt : undefined}
             moveDestinationLabel={moveDestinationLabel}
             moveCanConfirm={moveDestinationHex !== null}
-            onMoveConfirm={dismissPrompt}
+            onMoveConfirm={onMoveConfirm}
             onMoveCancel={dismissPrompt}
+            orientSelectedRotationSteps={orientPrompt?.selectedRotationSteps}
+            onOrientSelectRotation={orientPrompt ? onOrientSelectRotation : undefined}
+            onOrientConfirm={orientPrompt ? onOrientConfirm : undefined}
+            onOrientCancel={orientPrompt ? onOrientCancel : undefined}
             onTradeConfirm={dismissPrompt}
             onTradeCancel={dismissPrompt}
             onInteractCancel={dismissPrompt}

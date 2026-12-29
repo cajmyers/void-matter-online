@@ -7,9 +7,10 @@ import { midGame4SeatMarkets } from "./midGame4SeatMarkets";
 import { midGame4SeatViewerMat } from "./midGame4SeatChrome";
 import { midGame4SeatRivals } from "./midGame4SeatRivalFleets";
 import { midGame4SeatViewerFleet } from "./midGame4SeatFleet";
+import { midGame4SeatUndiscoveredTiles } from "./midGame4SeatUndiscovered";
 
 /** Revealed tiles for a mid-game 4-seat fixture (`implementation-plan.md` §5.4 `midGame*`). */
-const tileByCoord: Readonly<Record<string, MapTileView>> = {
+export const midGame4SeatTileByCoord: Readonly<Record<string, MapTileView>> = {
   [axialKey(0, 0)]: { kind: "nexusCentral" },
   [axialKey(-1, -2)]: { kind: "nexusRim", seat: 1 },
   [axialKey(3, -2)]: { kind: "nexusRim", seat: 2 },
@@ -58,10 +59,16 @@ function orientedGates(q: number, r: number, tile: MapTileView) {
   return gatesForBoardHex(q, r, base);
 }
 
+/** Face-down stack identity for this scenario when a hex is uncovered on `#/`. */
+export function midGame4SeatHiddenTileAt(q: number, r: number): MapTileView | undefined {
+  const key = axialKey(q, r);
+  return midGame4SeatTileByCoord[key] ?? midGame4SeatUndiscoveredTiles[key];
+}
+
 function buildMap(): readonly MapHexView[] {
   return board4SeatHexes.map((hex) => {
     const key = axialKey(hex.q, hex.r);
-    const tile = tileByCoord[key] ?? ({ kind: "faceDown" } as const);
+    const tile = midGame4SeatTileByCoord[key] ?? ({ kind: "faceDown" } as const);
     return {
       q: hex.q,
       r: hex.r,

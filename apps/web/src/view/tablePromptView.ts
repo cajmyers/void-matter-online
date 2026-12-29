@@ -1,7 +1,9 @@
+import type { EdgeName } from "../components/hex/hexGeometry";
 import type { ResourceId } from "../components/game/resources";
 import type { PickHexPromptProps } from "../components/prompts/PickHexPrompt";
 import type { FleetGeneralActionKind } from "./fleetGeneralActionEligibility";
 import type { TradeBlockedReason, TradePlanetContext } from "./fleetShipTrade";
+import type { MapTileView } from "./mapView";
 
 /** Pending economy prompt on the play table (`implementation-plan.md` §5.3). */
 export interface TablePromptBase {
@@ -54,4 +56,17 @@ export type TablePromptView =
       readonly lead?: string;
       readonly payments: readonly { readonly resource: ResourceId; readonly count: number }[];
       readonly exchange?: { readonly need: ResourceId; readonly substitute: ResourceId };
+    })
+  | (TablePromptBase & {
+      readonly kind: "orientTile";
+      readonly shipInstanceId: string;
+      readonly shipName: string;
+      readonly originQ: number;
+      readonly originR: number;
+      readonly hexQ: number;
+      readonly hexR: number;
+      readonly entryEdge: EdgeName;
+      readonly tile: MapTileView;
+      readonly rotationSteps: readonly number[];
+      readonly selectedRotationSteps: number;
     });

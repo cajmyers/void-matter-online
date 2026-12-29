@@ -91,7 +91,7 @@ const tileClass: Readonly<Record<TileKind, string>> = {
 const starPath = "M0 -1 L0.26 -0.26 L1 0 L0.26 0.26 L0 1 L-0.26 0.26 L-1 0 L-0.26 -0.26 Z";
 
 /**
- * Gradients shared by every tile (lit planets, nebulae, halos, engine trails). SVG ids are
+ * Gradients shared by every tile (lit planets, nebulae, halos). SVG ids are
  * document-wide, so render <HexDefs /> ONCE per page, in any <svg>; every HexTileBody and
  * ShipBadge on the page then finds them. (A page may hide them in a zero-size <svg>.)
  */
@@ -116,12 +116,6 @@ export function HexDefs() {
           <stop offset="0.3" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0.4 }} />
           <stop offset="1" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0 }} />
         </radialGradient>
-      ))}
-      {seatNumbers.map((seat) => (
-        <linearGradient key={`trail-${seat}`} id={`vm-trail-${seat}`} x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0.95 }} />
-          <stop offset="1" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0 }} />
-        </linearGradient>
       ))}
       <radialGradient id="vm-halo-nexus">
         <stop offset="0.25" style={{ stopColor: "var(--game-rim-nexus)", stopOpacity: 0.55 }} />
@@ -668,7 +662,7 @@ export interface ShipBadgeProps {
   readonly onPointerUp?: (event: ReactPointerEvent<SVGGElement>) => void;
 }
 
-/** A ship on the board: the seat colour and the seat shape (never colour alone), with an engine trail. */
+/** A ship on the board: the seat colour and the seat shape (never colour alone). */
 export function ShipBadge({
   x,
   y,
@@ -684,7 +678,6 @@ export function ShipBadge({
   onPointerUp,
 }: ShipBadgeProps) {
   const radius = size * 0.2;
-  const trail = radius * 4.4;
   const glow = { "--ship": `var(--game-seat-${seat})` } as CSSProperties;
   const style = { ...glow, pointerEvents: pointerEvents ? undefined : "none" } as CSSProperties;
   const emphasized = hovered || selected;
@@ -706,9 +699,6 @@ export function ShipBadge({
       onPointerUp={onPointerUp}
     >
       <title>{`Ship, seat ${seat}${pinned ? ", pinned" : ""}${selected ? ", selected" : ""}`}</title>
-      <g transform="rotate(-25)">
-        <polygon points={`0,${-radius * 0.55} ${-trail},0 0,${radius * 0.55}`} fill={`url(#vm-trail-${seat})`} />
-      </g>
       {pinned ? <circle r={radius + 5} className={styles.pinned} /> : null}
       {hovered && !selected ? <circle r={radius + 9} className={styles.hoverRing} /> : null}
       {selected ? <circle r={radius + 9} className={styles.selectRing} /> : null}

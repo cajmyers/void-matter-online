@@ -4,6 +4,7 @@ import { ChooseTacticalKindPrompt } from "../prompts/ChooseTacticalKindPrompt";
 import { PayCostPrompt } from "../prompts/PayCostPrompt";
 import { MoveConfirmPrompt } from "../prompts/MoveConfirmPrompt";
 import { PickHexPrompt } from "../prompts/PickHexPrompt";
+import { TableOrientTilePrompt } from "../prompts/TableOrientTilePrompt";
 import { TradeCargoPrompt } from "../prompts/TradeCargoPrompt";
 import type { TablePromptView } from "../../view/tablePromptView";
 
@@ -19,6 +20,10 @@ export interface RenderTablePromptProps {
   readonly onChooseGeneralActionShip?: (instanceId: string) => void;
   readonly onChooseGeneralActionShipHover?: (instanceId: string | null) => void;
   readonly onChooseGeneralActionShipCancel?: () => void;
+  readonly orientSelectedRotationSteps?: number;
+  readonly onOrientSelectRotation?: (steps: number) => void;
+  readonly onOrientConfirm?: () => void;
+  readonly onOrientCancel?: () => void;
 }
 
 /** Routes `TablePromptView` to gallery prompt components on the play table. */
@@ -34,6 +39,10 @@ export function RenderTablePrompt({
   onChooseGeneralActionShip,
   onChooseGeneralActionShipHover,
   onChooseGeneralActionShipCancel,
+  orientSelectedRotationSteps,
+  onOrientSelectRotation,
+  onOrientConfirm,
+  onOrientCancel,
 }: RenderTablePromptProps) {
   switch (prompt.kind) {
     case "moveDestination":
@@ -94,6 +103,21 @@ export function RenderTablePrompt({
           lead={prompt.lead}
           payments={prompt.payments}
           exchange={prompt.exchange}
+        />
+      );
+    case "orientTile":
+      return (
+        <TableOrientTilePrompt
+          shipName={prompt.shipName}
+          entryEdge={prompt.entryEdge}
+          tile={prompt.tile}
+          rotationSteps={prompt.rotationSteps}
+          selectedRotationSteps={orientSelectedRotationSteps ?? prompt.selectedRotationSteps}
+          hexQ={prompt.hexQ}
+          hexR={prompt.hexR}
+          onSelectRotation={onOrientSelectRotation}
+          onConfirm={onOrientConfirm}
+          onCancel={onOrientCancel}
         />
       );
     default: {
