@@ -1,26 +1,48 @@
 import { Button } from "../Button/Button";
+import type { NexusInteractKind } from "../../view/nexusInteractKind";
+import { nexusInteractKindLabel } from "../../view/nexusInteractKind";
+import { interactBlockedMessage } from "../../view/interactBlockedMessage";
 import { PromptShell } from "./PromptShell";
 import shared from "./promptShared.module.css";
 
-import { nexusInteractKinds } from "../../view/fleetShipInteract";
-
-export { nexusInteractKinds };
-
 export interface ChooseInteractKindPromptProps {
   readonly shipName?: string;
-  readonly kinds?: readonly string[];
+  readonly kinds?: readonly NexusInteractKind[];
+  readonly anomalyInteractLabel?: string;
   readonly interactBlocked?: "opposingShips";
+  readonly onPickKind?: (kind: NexusInteractKind) => void;
+  readonly onPickAnomaly?: () => void;
   readonly onCancel?: () => void;
 }
 
 /** Sub-prompt after spending Interact: Nexus purchases and other legal Interact kinds. */
 export function ChooseInteractKindPrompt({
   shipName = "Corvette",
-  kinds = nexusInteractKinds,
+  kinds = [],
+  anomalyInteractLabel,
   interactBlocked,
+  onPickKind,
+  onPickAnomaly,
   onCancel,
 }: ChooseInteractKindPromptProps) {
-  if (!interactBlocked && kinds.length === 0) {
+  if (interactBlocked === "opposingShips") {
+    return (
+      <PromptShell
+        fitContent
+        title="Interact"
+        headline={`${shipName}: Interact blocked`}
+        lead={interactBlockedMessage()}
+      >
+        <div className={shared.actions}>
+          <Button type="button" variant="text" onClick={onCancel}>
+            Close
+          </Button>
+        </div>
+      </PromptShell>
+    );
+  }
+
+  if (kinds.length === 0 && !anomalyInteractLabel) {
     return (
       <PromptShell
         fitContent
@@ -39,29 +61,19 @@ export function ChooseInteractKindPrompt({
     );
   }
 
-  if (interactBlocked === "opposingShips") {
-    return (
-      <PromptShell
-        fitContent
-        title="Interact"
-        headline={`${shipName}: Interact blocked`}
-      >
-        <div className={shared.actions}>
-          <Button type="button" variant="text" onClick={onCancel}>
-            Close
-          </Button>
-        </div>
-      </PromptShell>
-    );
-  }
   return (
     <PromptShell fitContent title="Interact" headline={`${shipName}: Interact here`}>
       <div className={shared.actionsStacked}>
         {kinds.map((kind) => (
-          <Button key={kind} type="button" variant="outlined">
-            {kind}
+          <Button key={kind} type="button" variant="outlined" onClick={() => onPickKind?.(kind)}>
+            {nexusInteractKindLabel[kind]}
           </Button>
         ))}
+        {anomalyInteractLabel ? (
+          <Button type="button" variant="outlined" onClick={onPickAnomaly}>
+            {anomalyInteractLabel}
+          </Button>
+        ) : null}
       </div>
       {onCancel ? (
         <div className={shared.actions}>

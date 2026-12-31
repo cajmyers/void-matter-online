@@ -3,18 +3,20 @@ import { midGame4SeatView } from "../fixtures/scenarios/midGame4Seat";
 import { isRepairBlockedByOpposingShips, tacticalKindsForShip } from "./fleetShipTactical";
 
 describe("fleetShipTactical", () => {
-  const { ships, viewerSeat, viewerFleet } = midGame4SeatView;
+  const { map, ships, viewerSeat, viewerFleet } = midGame4SeatView;
 
   it("omits Repair at Vulkan's Forge with opposing ships", () => {
     const corvetteB = viewerFleet.ships.find((row) => row.displayName === "Corvette B");
     expect(corvetteB).toBeDefined();
     expect(isRepairBlockedByOpposingShips(corvetteB!, ships, viewerSeat)).toBe(true);
-    expect(tacticalKindsForShip(corvetteB!, ships, viewerSeat)).toEqual(["Attack", "Evade"]);
+    expect(tacticalKindsForShip(corvetteB!, map, ships, viewerSeat)).toEqual(["Attack", "Evade"]);
   });
 
-  it("includes Repair when the hex has no opposing ships", () => {
+  it("includes Repair only with damage and no opposing ships", () => {
     const corvetteC = viewerFleet.ships.find((row) => row.displayName === "Corvette C");
     expect(corvetteC).toBeDefined();
-    expect(tacticalKindsForShip(corvetteC!, ships, viewerSeat)).toEqual(["Attack", "Evade", "Repair"]);
+    expect(tacticalKindsForShip(corvetteC!, map, ships, viewerSeat)).toEqual(["Evade"]);
+    const damaged = { ...corvetteC!, damage: 1 };
+    expect(tacticalKindsForShip(damaged, map, ships, viewerSeat)).toEqual(["Evade", "Repair"]);
   });
 });

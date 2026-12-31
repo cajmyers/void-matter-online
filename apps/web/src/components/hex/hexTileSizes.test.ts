@@ -9,7 +9,7 @@ import {
   hexTileMarketRimInset,
   hexTileMarketRowInset,
   hexTileMarketLayout,
-  hexTileMarketLockStackY,
+  hexTileMarketLockCenterY,
   hexTileMarketPillScaleDetail,
   hexTileMarketRowInsetDetailExtra,
   hexTileMarketSupplyY,
@@ -36,27 +36,27 @@ describe("hexTileSize", () => {
     expect(hexTileMarketPillWidth).toBeGreaterThan(hexTileMarketCubeSize);
   });
 
-  it("pins supply above demand for any hex size", () => {
+  it("pins demand above supply for any hex size", () => {
     for (const hexSize of [hexTileSizeBoard, hexTileSizeGalleryBoard, hexTileSizeDetail]) {
-      expect(hexTileMarketSupplyY(hexSize)).toBeLessThan(0);
-      expect(hexTileMarketDemandY(hexSize)).toBeGreaterThan(0);
-      expect(hexTileMarketSupplyY(hexSize)).toBeLessThan(hexTileMarketDemandY(hexSize));
+      expect(hexTileMarketDemandY(hexSize)).toBeLessThan(0);
+      expect(hexTileMarketSupplyY(hexSize)).toBeGreaterThan(0);
+      expect(hexTileMarketDemandY(hexSize)).toBeLessThan(hexTileMarketSupplyY(hexSize));
     }
   });
 
   it("insets market rows further on detail hexes only", () => {
     const galleryLayout = hexTileMarketLayout(hexTileSizeGalleryBoard);
     const detailLayout = hexTileMarketLayout(hexTileSizeDetail);
-    const gallerySupply =
+    const galleryDemand =
       -hexTileSizeGalleryBoard * hexTileMarketRimInset + galleryLayout.pillHeight / 2 + hexTileMarketEdgePad + hexTileMarketRowInset;
-    const detailSupply =
+    const detailDemand =
       -hexTileSizeDetail * hexTileMarketRimInset +
       detailLayout.pillHeight / 2 +
       hexTileMarketEdgePad +
       hexTileMarketRowInset +
       hexTileMarketRowInsetDetailExtra;
-    expect(hexTileMarketSupplyY(hexTileSizeGalleryBoard)).toBe(gallerySupply);
-    expect(hexTileMarketSupplyY(hexTileSizeDetail)).toBe(detailSupply);
+    expect(hexTileMarketDemandY(hexTileSizeGalleryBoard)).toBe(galleryDemand);
+    expect(hexTileMarketDemandY(hexTileSizeDetail)).toBe(detailDemand);
   });
 
   it("scales market pills up on detail hexes only", () => {
@@ -64,13 +64,12 @@ describe("hexTileSize", () => {
     expect(hexTileMarketLayout(hexTileSizeDetail).pillHeight).toBe(Math.round(hexTileMarketPillHeight * hexTileMarketPillScaleDetail));
   });
 
-  it("stacks supply locks above and demand locks below the centred market pill", () => {
+  it("centres damage cubes vertically inside the market pill", () => {
     const layout = hexTileMarketLayout(hexTileSizeGalleryBoard);
     const pillTop = -layout.cube / 2 - layout.pillPadY;
     const pillBottom = pillTop + layout.pillHeight;
-    const supplyLock = hexTileMarketLockStackY(layout, "above");
-    const demandLock = hexTileMarketLockStackY(layout, "below");
-    expect(supplyLock + layout.cube / 2).toBeLessThan(pillTop);
-    expect(demandLock - layout.cube / 2).toBeGreaterThan(pillBottom);
+    const lockY = hexTileMarketLockCenterY();
+    expect(lockY - layout.cube / 2).toBeGreaterThanOrEqual(pillTop);
+    expect(lockY + layout.cube / 2).toBeLessThanOrEqual(pillBottom);
   });
 });

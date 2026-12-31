@@ -13,6 +13,16 @@ export function neighbourAcross(edge: EdgeName, q: number, r: number): { readonl
   return { q: q + direction.q, r: r + direction.r };
 }
 
+/** Leaving tile has a gate toward an undiscovered hex; the face-down tile is oriented after entry (`MAP-6`). */
+export function canLeaveThroughEdgeOntoFaceDown(
+  q: number,
+  r: number,
+  edge: EdgeName,
+  gatesByTile: ReadonlyMap<string, readonly EdgeName[]>,
+): boolean {
+  return (gatesByTile.get(axialKey(q, r)) ?? []).includes(edge);
+}
+
 /** Both tiles have a gate on this shared edge (connected, not half-connected). */
 export function isFullGateOnEdge(
   q: number,

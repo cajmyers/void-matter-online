@@ -15,7 +15,7 @@ import styles from "./MapHexInspector.module.css";
 
 export interface MapHexInspectorProps {
   readonly hex: MapHexView;
-  readonly view: Pick<GameView, "map" | "ships" | "seats" | "seatCount">;
+  readonly view: Pick<GameView, "map" | "ships" | "seats" | "seatCount" | "centralNexusPassSupply">;
   readonly onClose: () => void;
 }
 

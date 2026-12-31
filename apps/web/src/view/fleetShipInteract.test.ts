@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { midGame4SeatView } from "../fixtures/scenarios/midGame4Seat";
+import { nexusInteractKindsForTile } from "./nexusInteractKind";
 import {
   buildInteractPrompt,
   interactKindsForShip,
   isInteractTokenDisabled,
-  nexusInteractKinds,
 } from "./fleetShipInteract";
 
 describe("fleetShipInteract", () => {
@@ -31,6 +31,12 @@ describe("fleetShipInteract", () => {
   it("offers Nexus kinds on the seat 1 Outer Rim Nexus", () => {
     const corvetteA = viewerFleet.ships.find((row) => row.displayName === "Corvette A");
     expect(corvetteA).toBeDefined();
-    expect(interactKindsForShip(map, ships, viewerSeat, corvetteA!)).toEqual(nexusInteractKinds);
+    const rimTile = map.find(
+      (hex) => hex.q === corvetteA!.mapPosition.q && hex.r === corvetteA!.mapPosition.r,
+    )?.tile;
+    expect(rimTile?.kind).toBe("nexusRim");
+    expect(interactKindsForShip(map, ships, viewerSeat, corvetteA!)).toEqual(
+      rimTile?.kind === "nexusRim" ? nexusInteractKindsForTile(rimTile) : [],
+    );
   });
 });

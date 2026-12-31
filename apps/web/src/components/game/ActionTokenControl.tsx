@@ -12,6 +12,7 @@ export function ActionTokenControl({
   onPress,
   dock = false,
   shipInstanceId,
+  officerCrewCatalogueId,
 }: {
   readonly kind: ActionTokenKind;
   readonly exhausted?: boolean;
@@ -22,6 +23,8 @@ export function ActionTokenControl({
   /** Slightly stronger chrome for the fleet dock bar. */
   readonly dock?: boolean;
   readonly shipInstanceId?: string;
+  /** Officer token source (`ACT-1`); used to exhaust the correct token on commit. */
+  readonly officerCrewCatalogueId?: string;
 }) {
   const disabled = Boolean(exhausted);
   const ariaLabel = actionTokenAriaLabel(kind, disabled, { officer, scope });
@@ -42,6 +45,7 @@ export function ActionTokenControl({
           ? {
               "data-fleet-action-token": kind,
               "data-fleet-action-ship": shipInstanceId,
+              ...(officerCrewCatalogueId ? { "data-fleet-action-crew": officerCrewCatalogueId } : {}),
             }
           : {})}
       onClick={(event) => {

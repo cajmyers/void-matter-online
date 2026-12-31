@@ -16,7 +16,7 @@ export function isMoveBlockedForShip(
   return hasOpposingShipsInHex(shipsOnMap, q, r, ownerSeat);
 }
 
-/** Trade and Interact cannot be used while rival or enemy faction ships share this hex. */
+/** Trade, Interact and Repair cannot be used while rival or enemy ships share this hex (`TRD-2`). */
 export function isTradeOrInteractBlockedByOpposingShips(
   ship: FleetShipView,
   shipsOnMap: readonly ShipOnMapView[],

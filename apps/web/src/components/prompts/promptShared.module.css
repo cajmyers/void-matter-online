@@ -1,5 +1,6 @@
 .actions {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: var(--gap-sm);
 }
@@ -83,6 +84,29 @@
   justify-content: center;
 }
 
+.cardScrollList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-md);
+  max-height: min(62vh, 36rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: var(--spacing-0-5) var(--spacing-1) var(--spacing-0-5) 0;
+  scrollbar-gutter: stable;
+}
+
+.cardScrollList .selectableCard {
+  flex-shrink: 0;
+}
+
+.cardScrollListFill {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
 .selectableCard {
   padding: 0;
   border: 2px solid transparent;
@@ -98,6 +122,22 @@
 .selectableCard[data-selected="true"] {
   border-color: var(--palette-primary-light);
   box-shadow: var(--glow-primary);
+}
+
+.selectableCard[data-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.42;
+  filter: saturate(0.65);
+}
+
+.selectableCard[data-disabled="true"]:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.selectableCard[data-disabled="true"][data-selected="true"] {
+  border-color: var(--palette-divider);
+  box-shadow: none;
 }
 
 .hexMap {

@@ -24,7 +24,6 @@ import {
   hexTileAnomalyAbilityY,
   hexTileMarketDemandY,
   hexTileMarketLayout,
-  hexTileMarketLockStackY,
   hexTileMarketSupplyY,
   hexTileSizeDetail,
   type HexTileMarketLayout,
@@ -33,11 +32,6 @@ import { nexusDetailArt } from "./nexusTileArt";
 import styles from "./HexTile.module.css";
 
 export type TileKind = "faceDown" | "planet" | "anomaly" | "nexusCentral" | "nexusRim";
-
-export interface ResourceAmount {
-  readonly resource: ResourceId;
-  readonly amount: number;
-}
 
 export interface HexTileBodyProps {
   /** Centre of the tile in board coordinates. */
@@ -48,19 +42,15 @@ export interface HexTileBodyProps {
   readonly title: string;
   /** Rim Nexus only. */
   readonly seat?: SeatNumber;
-  /** Planet only: supply (harvest) and demand (deliver) rows use full-strength resource art. */
-  readonly supply?: readonly ResourceAmount[];
-  readonly demand?: readonly ResourceAmount[];
-  /** Central Nexus only: pass supply pool (`centralNexusPassSupply`). */
-  readonly passSupply?: readonly ResourceAmount[];
+  /** Planet only: supply (harvest) and demand (fulfil) resource types (`TRD-1`: no per-planet caps). */
+  readonly supply?: readonly ResourceId[];
+  readonly demand?: readonly ResourceId[];
   /**
    * Planet only: damage cubes on the supply or demand area (harvest/fulfil each add 2; blocked while any remain;
    * Market Shift removes 1 per game round — design-decisions harvest/fulfil + Market Shift).
    */
   readonly lockedSupply?: number;
   readonly lockedDemand?: number;
-  /** Anomaly only: the two discovery-bonus resources. */
-  readonly bonus?: readonly [ResourceId, ResourceId];
   /** Anomaly only: bottom marker for Interact vs passive (`MSN-1`). */
   readonly anomalyAbility?: "interact" | "passive";
   readonly selected?: boolean;
@@ -91,7 +81,7 @@ const tileClass: Readonly<Record<TileKind, string>> = {
 const starPath = "M0 -1 L0.26 -0.26 L1 0 L0.26 0.26 L0 1 L-0.26 0.26 L-1 0 L-0.26 -0.26 Z";
 
 /**
- * Gradients shared by every tile (lit planets, nebulae, halos, engine trails). SVG ids are
+ * Gradients shared by every tile (lit planets, nebulae, halos). SVG ids are
  * document-wide, so render <HexDefs /> ONCE per page, in any <svg>; every HexTileBody and
  * ShipBadge on the page then finds them. (A page may hide them in a zero-size <svg>.)
  */
@@ -116,12 +106,6 @@ export function HexDefs() {
           <stop offset="0.3" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0.4 }} />
           <stop offset="1" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0 }} />
         </radialGradient>
-      ))}
-      {seatNumbers.map((seat) => (
-        <linearGradient key={`trail-${seat}`} id={`vm-trail-${seat}`} x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0.95 }} />
-          <stop offset="1" style={{ stopColor: `var(--game-seat-${seat})`, stopOpacity: 0 }} />
-        </linearGradient>
       ))}
       <radialGradient id="vm-halo-nexus">
         <stop offset="0.25" style={{ stopColor: "var(--game-rim-nexus)", stopOpacity: 0.55 }} />
@@ -161,21 +145,18 @@ function DamageLockCube({ x, y, size }: { readonly x: number; readonly y: number
   );
 }
 
-/** One cube per remaining lock, centred above (supply) or below (demand) the market pill. */
+/** Damage cubes sitting inside the market pill while the row is locked. */
 function MarketLockStack({
   count,
   rowLabel,
   layout,
-  side,
 }: {
   readonly count: number;
   readonly rowLabel: "Supply" | "Demand";
   readonly layout: HexTileMarketLayout;
-  readonly side: "above" | "below";
 }) {
   if (count <= 0) return null;
   const { cube } = layout;
-  const centerY = hexTileMarketLockStackY(layout, side);
   const step = cube + Math.max(2, Math.round(cube * 0.12));
   const span = (count - 1) * step;
   return (
@@ -185,47 +166,7 @@ function MarketLockStack({
       </title>
       {Array.from({ length: count }, (_, index) => {
         const x = count === 1 ? 0 : -span / 2 + index * step;
-        return <DamageLockCube key={index} x={x} y={centerY} size={cube} />;
-      })}
-    </g>
-  );
-}
-
-/** Central Nexus pass pool: centred on the hex with a market pill for legibility over tile art. */
-function NexusPassSupplyIcons({
-  items,
-  layout,
-}: {
-  readonly items: readonly ResourceAmount[];
-  readonly layout: HexTileMarketLayout;
-}) {
-  if (items.length === 0) return null;
-  const { cube, pillHeight, pillWidth, pillPadY } = layout;
-  const entryGap = Math.round(cube * 0.2);
-  const entryWidth = cube + entryGap;
-  const contentWidth = items.length * entryWidth - entryGap;
-  const start = -contentWidth / 2;
-  const pillW = Math.max(pillWidth, contentWidth + cube * 0.6);
-  return (
-    <g>
-      <rect
-        x={-pillW / 2}
-        y={-cube / 2 - pillPadY}
-        width={pillW}
-        height={pillHeight}
-        rx={pillHeight / 2}
-        className={styles.nexusPassPill}
-      />
-      {items.map((item, index) => {
-        const info = resourceInfo[item.resource];
-        const left = start + index * entryWidth;
-        return (
-          <g key={item.resource} transform={`translate(${left} ${-cube / 2})`}>
-            <image href={resourceArt[item.resource]} width={cube} height={cube}>
-              <title>{`Pass supply: ${item.amount} ${info.name}`}</title>
-            </image>
-          </g>
-        );
+        return <DamageLockCube key={index} x={x} y={0} size={cube} />;
       })}
     </g>
   );
@@ -238,45 +179,57 @@ function ResourceRow({
   locked,
   layout,
 }: {
-  readonly items: readonly ResourceAmount[];
+  readonly items: readonly ResourceId[];
   readonly y: number;
   readonly rowLabel: "Supply" | "Demand";
   readonly locked: number;
   readonly layout: HexTileMarketLayout;
 }) {
   if (items.length === 0 && locked === 0) return null;
-  const { cube, pillHeight, pillWidth, pillPadY, entryTail, fontSize, textOffsetX } = layout;
-  const entryWidth = cube + entryTail;
-  const contentWidth = items.length * entryWidth;
-  const start = -contentWidth / 2;
-  const lockSide = rowLabel === "Supply" ? "above" : "below";
-  const lockStack = <MarketLockStack count={locked} rowLabel={rowLabel} layout={layout} side={lockSide} />;
+  const { cube, pillHeight, pillWidth, pillPadY } = layout;
+  const entryGap = Math.round(cube * 0.2);
+  const entryWidth = cube + entryGap;
+  const contentWidth = items.length * entryWidth - entryGap;
+  const lockStep = cube + Math.max(2, Math.round(cube * 0.12));
+  const lockSpan = locked > 1 ? (locked - 1) * lockStep : 0;
+  const lockExtent = locked > 0 ? lockSpan + cube : 0;
+  const iconsWidth = items.length > 0 ? contentWidth : 0;
+  const iconsLocksGap = locked > 0 && iconsWidth > 0 ? Math.round(cube * 0.35) : 0;
+  const rowContentWidth = iconsWidth + iconsLocksGap + lockExtent;
+  const rowStart = -rowContentWidth / 2;
+  const pillW = Math.max(pillWidth, rowContentWidth + cube * 0.6);
+  const lockCenterX = rowStart + iconsWidth + iconsLocksGap + lockExtent / 2;
   return (
     <g transform={`translate(0 ${y})`}>
-      {lockSide === "above" ? lockStack : null}
       <rect
-        x={-pillWidth / 2}
+        x={-pillW / 2}
         y={-cube / 2 - pillPadY}
-        width={pillWidth}
+        width={pillW}
         height={pillHeight}
         rx={pillHeight / 2}
         className={styles.marketPill}
       />
-      {items.map((item, index) => {
-        const info = resourceInfo[item.resource];
-        const left = start + index * entryWidth;
+      {items.map((resource, index) => {
+        const info = resourceInfo[resource];
+        const left = rowStart + index * entryWidth;
         return (
-          <g key={item.resource} transform={`translate(${left} ${-cube / 2})`}>
-            <image href={resourceArt[item.resource]} width={cube} height={cube}>
-              <title>{`${rowLabel}: ${item.amount} ${info.name}`}</title>
+          <g key={resource} transform={`translate(${left} ${-cube / 2})`}>
+            <image
+              href={resourceArt[resource]}
+              width={cube}
+              height={cube}
+              className={locked > 0 ? styles.marketResourceMuted : undefined}
+            >
+              <title>{`${rowLabel}: ${info.name}`}</title>
             </image>
-            <text x={cube + textOffsetX} y={cube * 0.82} className={styles.amount} fontSize={fontSize}>
-              {item.amount}
-            </text>
           </g>
         );
       })}
-      {lockSide === "below" ? lockStack : null}
+      {locked > 0 ? (
+        <g transform={`translate(${lockCenterX} 0)`}>
+          <MarketLockStack count={locked} rowLabel={rowLabel} layout={layout} />
+        </g>
+      ) : null}
     </g>
   );
 }
@@ -340,12 +293,12 @@ function AnomalyAbilityMarker({ ability, hexSize }: { readonly ability: "interac
   );
 }
 
-function rimColour(kind: TileKind, seat: SeatNumber | undefined, supply: readonly ResourceAmount[]): string {
+function rimColour(kind: TileKind, seat: SeatNumber | undefined, supply: readonly ResourceId[]): string {
   if (kind === "nexusCentral") return "var(--game-rim-nexus)";
   if (kind === "nexusRim" && seat) return `var(--game-seat-${seat})`;
   if (kind === "anomaly") return "var(--game-rim-anomaly)";
   const first = supply[0];
-  if (kind === "planet" && first) return `var(--game-resource-${first.resource})`;
+  if (kind === "planet" && first) return `var(--game-resource-${first})`;
   return "var(--game-tile-edge)";
 }
 
@@ -391,10 +344,8 @@ export function HexTileBody(props: HexTileBodyProps) {
     seat,
     supply = [],
     demand = [],
-    passSupply = [],
     lockedSupply = 0,
     lockedDemand = 0,
-    bonus,
     anomalyAbility,
     selected = false,
     hovered = false,
@@ -412,7 +363,7 @@ export function HexTileBody(props: HexTileBodyProps) {
   const nexusMarketRimCorners = hexCorners(hexNexusMarketRimRadius(size));
   const inner = hexCorners(size * 0.78);
   const innermost = hexCorners(size * 0.5);
-  const firstSupply = supply[0];
+  const firstSupplyResource = supply[0];
   const usePlanetDetailArt = kind === "planet" && detailArt !== undefined;
   const nexusArt =
     kind === "nexusCentral"
@@ -421,9 +372,7 @@ export function HexTileBody(props: HexTileBodyProps) {
         ? nexusDetailArt("nexusRim", seat)
         : undefined;
   const showTileTooltip = size < hexTileSizeDetail;
-  const showNexusPassSupply =
-    kind === "nexusCentral" && passSupply.length > 0 && showTileTooltip;
-  const marketLayout = kind === "planet" || showNexusPassSupply ? hexTileMarketLayout(size) : undefined;
+  const marketLayout = kind === "planet" ? hexTileMarketLayout(size) : undefined;
   const artClipRadius = size * 0.94;
   const artClip = hexCorners(artClipRadius);
   const artBounds = hexBoundingHalfExtents(artClipRadius);
@@ -483,19 +432,25 @@ export function HexTileBody(props: HexTileBodyProps) {
             />
           ) : (
             <>
-              {firstSupply ? <circle cy={-size * 0.2} r={size * 0.66} fill={`url(#vm-halo-${firstSupply.resource})`} /> : null}
+              {firstSupplyResource ? (
+                <circle cy={-size * 0.2} r={size * 0.66} fill={`url(#vm-halo-${firstSupplyResource})`} />
+              ) : null}
               <circle
                 cy={-size * 0.2}
                 r={size * 0.36}
-                fill={firstSupply ? `url(#vm-planet-${firstSupply.resource})` : "var(--game-tile-planet)"}
+                fill={
+                  firstSupplyResource
+                    ? `url(#vm-planet-${firstSupplyResource})`
+                    : "var(--game-tile-planet)"
+                }
                 className={styles.sphere}
               />
             </>
           )}
           {marketLayout ? (
             <>
-              <ResourceRow items={supply} y={hexTileMarketSupplyY(size)} rowLabel="Supply" locked={lockedSupply} layout={marketLayout} />
               <ResourceRow items={demand} y={hexTileMarketDemandY(size)} rowLabel="Demand" locked={lockedDemand} layout={marketLayout} />
+              <ResourceRow items={supply} y={hexTileMarketSupplyY(size)} rowLabel="Supply" locked={lockedSupply} layout={marketLayout} />
             </>
           ) : null}
         </>
@@ -520,33 +475,6 @@ export function HexTileBody(props: HexTileBodyProps) {
               </g>
             </>
           )}
-          {bonus ? (
-            <g transform={`translate(0 ${-size * 0.62})`}>
-              <rect
-                x={-size * 0.3}
-                y={-size * 0.15}
-                width={size * 0.6}
-                height={size * 0.3}
-                rx={size * 0.15}
-                className={styles.pill}
-              />
-              {bonus.map((resource, index) => {
-                const cube = size * 0.22;
-                return (
-                  <image
-                    key={`${resource}-${index}`}
-                    href={resourceArt[resource]}
-                    x={index === 0 ? -cube - 1.5 : 1.5}
-                    y={-cube / 2}
-                    width={cube}
-                    height={cube}
-                  >
-                    <title>{`Discovery bonus: ${resourceInfo[resource].name}`}</title>
-                  </image>
-                );
-              })}
-            </g>
-          ) : null}
           {anomalyAbility ? (
             <AnomalyAbilityMarker ability={anomalyAbility} hexSize={size} />
           ) : null}
@@ -570,9 +498,6 @@ export function HexTileBody(props: HexTileBodyProps) {
               <polygon points={pointsAttribute(innermost)} className={styles.nexusRing} />
             </>
           )}
-          {showNexusPassSupply && marketLayout ? (
-            <NexusPassSupplyIcons items={passSupply} layout={marketLayout} />
-          ) : null}
         </>
       ) : null}
 
@@ -665,10 +590,12 @@ export interface ShipBadgeProps {
   readonly pointerEvents?: boolean;
   readonly onPointerEnter?: () => void;
   readonly onPointerLeave?: () => void;
-  readonly onPointerUp?: (event: ReactPointerEvent<SVGGElement>) => void;
+  readonly onPointerDown?: (event: ReactPointerEvent<SVGGElement>) => void;
+  readonly onClick?: (event: ReactMouseEvent<SVGGElement>) => void;
+  readonly onContextMenu?: (event: ReactMouseEvent<SVGGElement>) => void;
 }
 
-/** A ship on the board: the seat colour and the seat shape (never colour alone), with an engine trail. */
+/** A ship on the board: the seat colour and the seat shape (never colour alone). */
 export function ShipBadge({
   x,
   y,
@@ -681,34 +608,35 @@ export function ShipBadge({
   pointerEvents = true,
   onPointerEnter,
   onPointerLeave,
-  onPointerUp,
+  onPointerDown,
+  onClick,
+  onContextMenu,
 }: ShipBadgeProps) {
   const radius = size * 0.2;
-  const trail = radius * 4.4;
   const glow = { "--ship": `var(--game-seat-${seat})` } as CSSProperties;
   const style = { ...glow, pointerEvents: pointerEvents ? undefined : "none" } as CSSProperties;
   const emphasized = hovered || selected;
   const className = [
     styles.ship,
     emphasized ? styles.shipEmphasis : "",
-    pointerEvents && (onPointerEnter || onPointerUp) ? styles.shipInteractive : "",
+    pointerEvents && (onPointerEnter || onClick || onContextMenu) ? styles.shipInteractive : "",
   ]
     .filter(Boolean)
     .join(" ");
   return (
     <g
       transform={`translate(${x} ${y})`}
+      data-ship-badge="true"
       style={style}
       opacity={dimmed ? 0.35 : undefined}
       className={className}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
-      onPointerUp={onPointerUp}
+      onPointerDown={onPointerDown}
+      onClick={onClick}
+      onContextMenu={onContextMenu}
     >
       <title>{`Ship, seat ${seat}${pinned ? ", pinned" : ""}${selected ? ", selected" : ""}`}</title>
-      <g transform="rotate(-25)">
-        <polygon points={`0,${-radius * 0.55} ${-trail},0 0,${radius * 0.55}`} fill={`url(#vm-trail-${seat})`} />
-      </g>
       {pinned ? <circle r={radius + 5} className={styles.pinned} /> : null}
       {hovered && !selected ? <circle r={radius + 9} className={styles.hoverRing} /> : null}
       {selected ? <circle r={radius + 9} className={styles.selectRing} /> : null}

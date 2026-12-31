@@ -6,6 +6,9 @@ import { ComingSoonPage } from "../pages/ComingSoonPage/ComingSoonPage";
 const StylePage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/StylePage/StylePage")) : null;
 const GalleryPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/GalleryPage/GalleryPage")) : null;
 const TilesPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/TilesPage/TilesPage")) : null;
+const BoardLayoutsPage = __DEV_PAGES__
+  ? lazy(() => import("../pages/dev/BoardLayoutsPage/BoardLayoutsPage"))
+  : null;
 const S1CardsPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/S1CardsPage/S1CardsPage")) : null;
 const S2CardsPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/S2CardsPage/S2CardsPage")) : null;
 const S3CardsPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/S3CardsPage/S3CardsPage")) : null;
@@ -15,15 +18,20 @@ const MissionCardsPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/Mission
 const EnemyCardsPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/EnemyCardsPage/EnemyCardsPage")) : null;
 const ShipCardsPage = __DEV_PAGES__ ? lazy(() => import("../pages/dev/ShipCardsPage/ShipCardsPage")) : null;
 const TablePage = lazy(() => import("../pages/TablePage/TablePage"));
+const CombatPage = lazy(() => import("../pages/CombatPage/CombatPage"));
 
 function pageFor(path: string): ReactNode {
   if (path === "/") {
     return <TablePage />;
   }
+  if (path === "/combat") {
+    return <CombatPage />;
+  }
   if (__DEV_PAGES__) {
     if (path === "/dev/style" && StylePage) return <StylePage />;
     if (path === "/dev/gallery" && GalleryPage) return <GalleryPage />;
     if (path === "/dev/tiles" && TilesPage) return <TilesPage />;
+    if (path === "/dev/board-layouts" && BoardLayoutsPage) return <BoardLayoutsPage />;
     if (path === "/dev/s1-cards" && S1CardsPage) return <S1CardsPage />;
     if (path === "/dev/s2-cards" && S2CardsPage) return <S2CardsPage />;
     if (path === "/dev/s3-cards" && S3CardsPage) return <S3CardsPage />;

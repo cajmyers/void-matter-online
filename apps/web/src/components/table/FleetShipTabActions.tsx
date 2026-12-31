@@ -13,19 +13,21 @@ export function FleetShipTabActions({
   map,
   shipsOnMap,
   ownerSeat,
+  viewerActionsInactive = false,
 }: {
   readonly ship: FleetShipView;
   readonly crewById: Readonly<Record<string, GalleryCrewCard>>;
   readonly map: readonly MapHexView[];
   readonly shipsOnMap: readonly ShipOnMapView[];
   readonly ownerSeat: SeatNumber;
+  readonly viewerActionsInactive?: boolean;
 }) {
   return (
     <div className={styles.row} data-fleet-ship-actions>
       <ActionTokenControl
         kind="move"
         size={fleetDockActionTokenSize}
-        exhausted={Boolean(ship.moveTokenExhausted || ship.pinned)}
+        exhausted={Boolean(viewerActionsInactive || ship.moveTokenExhausted || ship.pinned)}
         scope="ship"
         dock
         shipInstanceId={ship.instanceId}
@@ -42,7 +44,8 @@ export function FleetShipTabActions({
             size={fleetDockActionTokenSize}
             officer
             exhausted={Boolean(
-              ship.crewTokenExhausted?.[crewId] ||
+              viewerActionsInactive ||
+                ship.crewTokenExhausted?.[crewId] ||
                 (crew.action === "move" && ship.pinned) ||
                 (crew.action === "interact" &&
                   interactKindsForShip(map, shipsOnMap, ownerSeat, ship).length === 0),
@@ -50,6 +53,7 @@ export function FleetShipTabActions({
             scope={crew.title}
             dock
             shipInstanceId={ship.instanceId}
+            officerCrewCatalogueId={crewId}
           />
         );
       })}

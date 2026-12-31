@@ -73,6 +73,12 @@ export function BotFleetOverlayLayer({
 
   return createPortal(
     <div className={styles.overlayRoot} aria-hidden={false}>
+      <button
+        type="button"
+        className={styles.overlayBackdrop}
+        aria-label={`Close ${rival.label} fleet`}
+        onClick={onClose}
+      />
       <div
         ref={panelRef}
         className={styles.floatingPanel}

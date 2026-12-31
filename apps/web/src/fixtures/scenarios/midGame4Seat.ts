@@ -7,9 +7,10 @@ import { midGame4SeatMarkets } from "./midGame4SeatMarkets";
 import { midGame4SeatViewerMat } from "./midGame4SeatChrome";
 import { midGame4SeatRivals } from "./midGame4SeatRivalFleets";
 import { midGame4SeatViewerFleet } from "./midGame4SeatFleet";
+import { midGame4SeatUndiscoveredTiles } from "./midGame4SeatUndiscovered";
 
 /** Revealed tiles for a mid-game 4-seat fixture (`implementation-plan.md` §5.4 `midGame*`). */
-const tileByCoord: Readonly<Record<string, MapTileView>> = {
+export const midGame4SeatTileByCoord: Readonly<Record<string, MapTileView>> = {
   [axialKey(0, 0)]: { kind: "nexusCentral" },
   [axialKey(-1, -2)]: { kind: "nexusRim", seat: 1 },
   [axialKey(3, -2)]: { kind: "nexusRim", seat: 2 },
@@ -18,7 +19,12 @@ const tileByCoord: Readonly<Record<string, MapTileView>> = {
   [axialKey(1, 2)]: { kind: "nexusRim", seat: 4 },
   [axialKey(-1, 0)]: { kind: "planet", planetName: "Aethel-9" },
   [axialKey(1, 0)]: { kind: "planet", planetName: "Vulkan's Forge", lockedDemand: 1 },
-  [axialKey(0, -1)]: { kind: "planet", planetName: "Kraken's Breath", lockedSupply: 2 },
+  [axialKey(0, -1)]: {
+    kind: "planet",
+    planetName: "Kraken's Breath",
+    lockedSupply: 2,
+    lockedDemand: 2,
+  },
   [axialKey(0, 1)]: { kind: "planet", planetName: "Stallos Prime" },
   [axialKey(-2, 0)]: { kind: "planet", planetName: "Solaria Prime" },
   [axialKey(2, 0)]: { kind: "planet", planetName: "Gorgon Prime" },
@@ -58,10 +64,16 @@ function orientedGates(q: number, r: number, tile: MapTileView) {
   return gatesForBoardHex(q, r, base);
 }
 
+/** Face-down stack identity for this scenario when a hex is uncovered on `#/`. */
+export function midGame4SeatHiddenTileAt(q: number, r: number): MapTileView | undefined {
+  const key = axialKey(q, r);
+  return midGame4SeatTileByCoord[key] ?? midGame4SeatUndiscoveredTiles[key];
+}
+
 function buildMap(): readonly MapHexView[] {
   return board4SeatHexes.map((hex) => {
     const key = axialKey(hex.q, hex.r);
-    const tile = tileByCoord[key] ?? ({ kind: "faceDown" } as const);
+    const tile = midGame4SeatTileByCoord[key] ?? ({ kind: "faceDown" } as const);
     return {
       q: hex.q,
       r: hex.r,
@@ -101,4 +113,6 @@ export const midGame4SeatView: GameView = {
   viewerFleet: midGame4SeatViewerFleet,
   viewerMat: midGame4SeatViewerMat,
   rivals: midGame4SeatRivals,
+  /** Bot B already passed this Action phase and took TC. */
+  centralNexusPassSupply: { tc: 0, h3: 1, pc: 1, qp: 1 },
 };

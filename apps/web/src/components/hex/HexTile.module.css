@@ -64,14 +64,12 @@
   stroke: none;
 }
 
-/* Central Nexus pass pool: frosted white so it reads over busy art. */
-.nexusPassPill {
-  fill: color-mix(in srgb, white 58%, transparent);
-  stroke: color-mix(in srgb, white 70%, transparent);
-  stroke-width: 0.6;
+/* Planet supply/demand types while the row is damage-cube locked. */
+.marketResourceMuted {
+  opacity: 0.45;
 }
 
-/* Anomaly discovery bonus and similar compact badges. */
+/* Compact badges (e.g. anomaly ability, rim nexus label). */
 .pill {
   fill: rgb(2 6 14 / 0.66);
   stroke: color-mix(in srgb, var(--rim) 45%, transparent);

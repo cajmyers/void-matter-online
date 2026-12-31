@@ -1,4 +1,8 @@
-import { isFullGateOnEdge, neighbourAcross } from "../components/hex/gateConnection";
+import {
+  canLeaveThroughEdgeOntoFaceDown,
+  isFullGateOnEdge,
+  neighbourAcross,
+} from "../components/hex/gateConnection";
 import { axialKey } from "../components/hex/hexGeometry";
 import type { MapHexView } from "./mapView";
 
@@ -36,13 +40,17 @@ export function reachableMoveHexKeys(
     }
 
     for (const edge of hex.gates) {
-      if (!isFullGateOnEdge(hex.q, hex.r, edge, gatesByTile)) {
-        continue;
-      }
       const neighbour = neighbourAcross(edge, hex.q, hex.r);
       const neighbourKey = axialKey(neighbour.q, neighbour.r);
       const neighbourHex = tileByKey.get(neighbourKey);
       if (!neighbourHex) {
+        continue;
+      }
+      const connected =
+        neighbourHex.tile.kind === "faceDown"
+          ? canLeaveThroughEdgeOntoFaceDown(hex.q, hex.r, edge, gatesByTile)
+          : isFullGateOnEdge(hex.q, hex.r, edge, gatesByTile);
+      if (!connected) {
         continue;
       }
 

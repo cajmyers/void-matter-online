@@ -12,9 +12,30 @@
 }
 
 .pass {
-  min-width: 4.75rem;
-  padding-inline: var(--spacing-1-5);
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--gap-sm);
+  min-width: 5.5rem;
+  padding-inline: var(--spacing-1-5) var(--spacing-2);
   font-family: var(--font-display);
   font-size: var(--typography-button-size);
   letter-spacing: 0.1em;
+}
+
+.passLabel {
+  flex: none;
+}
+
+.passSupply {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.passSupplyIcon {
+  display: inline-flex;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.62));
 }

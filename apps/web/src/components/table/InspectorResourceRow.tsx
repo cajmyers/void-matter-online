@@ -14,9 +14,11 @@ export function InspectorResourceAmounts({
   readonly iconsOnly?: boolean;
 }) {
   if (amounts.length === 0) return <span className={styles.empty}>—</span>;
+  const visible = amounts.filter((item) => item.amount > 0);
+  if (visible.length === 0) return <span className={styles.empty}>—</span>;
   return (
     <span className={styles.row} role="list">
-      {amounts.map((item) => (
+      {visible.map((item) => (
         <span key={item.resource} className={styles.entry} role="listitem">
           <ResourceCube resource={item.resource} size={inspectorCubeSize} />
           {iconsOnly ? null : (

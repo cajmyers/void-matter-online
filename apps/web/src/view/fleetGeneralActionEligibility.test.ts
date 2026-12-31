@@ -15,11 +15,13 @@ describe("fleetGeneralActionEligibility", () => {
     expect(isFleetGeneralActionReady("trade", map, ships, viewerSeat, viewerFleet)).toBe(true);
   });
 
-  it("excludes pinned rival-blocked Corvette B from trade eligibility", () => {
+  it("excludes Corvette B from trade while rivals share Vulkan's Forge (`TRD-2`)", () => {
     const corvetteB = viewerFleet.ships.find((row) => row.displayName === "Corvette B");
     expect(corvetteB).toBeDefined();
     expect(isShipEligibleForTrade(map, ships, viewerSeat, corvetteB!)).toBe(false);
     const eligible = eligibleShipInstanceIdsForGeneralAction("trade", map, ships, viewerSeat, viewerFleet);
     expect(eligible).not.toContain(corvetteB!.instanceId);
+    expect(eligible).toContain("seat1-corvette-c");
+    expect(eligible).toHaveLength(1);
   });
 });

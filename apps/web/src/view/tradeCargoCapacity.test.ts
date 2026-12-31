@@ -6,7 +6,7 @@ describe("trade cargo capacity in one action", () => {
     const cargoFree = 0;
     const deliverTotal = 1;
     const harvestTotal = 0;
-    expect(maxHarvestAmountForSupply(4, cargoFree, deliverTotal, harvestTotal, 0)).toBe(1);
+    expect(maxHarvestAmountForSupply(cargoFree, deliverTotal, harvestTotal, 0)).toBe(1);
     expect(tradeCargoSlotsAfterTrade(cargoFree, deliverTotal, 1)).toBe(0);
   });
 });

@@ -20,7 +20,9 @@ import { OrderEffectsPrompt } from "../../../components/prompts/OrderEffectsProm
 import { OrientTilePrompt } from "../../../components/prompts/OrientTilePrompt";
 import { PayCostPrompt } from "../../../components/prompts/PayCostPrompt";
 import { PickHexPrompt } from "../../../components/prompts/PickHexPrompt";
+import { InteractPickMissionPrompt } from "../../../components/prompts/InteractPickMissionPrompt";
 import { PickOnePrompt, SelectablePromptCard } from "../../../components/prompts/PickOnePrompt";
+import { galleryMissionMarketZoneView } from "../../../fixtures/zoneFixtures";
 import { ReactionYesNoPrompt } from "../../../components/prompts/ReactionYesNoPrompt";
 import { Typography } from "../../../components/Typography/Typography";
 import {
@@ -116,25 +118,13 @@ export function PromptsSection() {
               </PickOnePrompt>
             </Figure>
           ) : null}
-          {galleryPickOneMission ? (
-            <Figure name="3 · Pick mission" note="Interact → Commission at Outer Rim Nexus">
-              <PickOnePrompt
-                title="Commission"
-                headline="Take one mission"
-                lead="Interact at an Outer Rim Nexus — held mission cap 3."
-              >
-                <SelectablePromptCard selected label={galleryPickOneMission.title}>
-                  <MissionCard
-                    catalogueId={galleryPickOneMission.id}
-                    title={galleryPickOneMission.title}
-                    text={galleryPickOneMission.text}
-                    voidMatter={galleryPickOneMission.voidMatter}
-                    width={cardWidthHand}
-                  />
-                </SelectablePromptCard>
-              </PickOnePrompt>
-            </Figure>
-          ) : null}
+          <Figure name="3 · Pick mission" note="Interact → Commission; scrollable detail cards">
+            <InteractPickMissionPrompt
+              shipName="Corvette A"
+              missionIds={galleryMissionMarketZoneView().faceUpMissionIds}
+              heldCount={1}
+            />
+          </Figure>
           {galleryPickOneEnemy ? (
             <Figure name="3 · Pick enemy target" note="Manual weapon target">
               <PickOnePrompt title="Pick target" headline="Choose a ship to fire at" lead="Iron Skiff salvo.">

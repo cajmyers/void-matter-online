@@ -10,12 +10,15 @@ export function FleetGeneralActionTokens({
   tradeDisabled = false,
   interactDisabled = false,
   tacticalDisabled = false,
+  viewerActionsInactive = false,
   onGeneralActionPress,
 }: {
   readonly tokens: readonly ViewerActionTokenView[];
   readonly tradeDisabled?: boolean;
   readonly interactDisabled?: boolean;
   readonly tacticalDisabled?: boolean;
+  /** Not your turn (or you passed) — show fleet tokens disabled without mutating exhaustion. */
+  readonly viewerActionsInactive?: boolean;
   readonly onGeneralActionPress?: (kind: ActionTokenKind) => void;
 }) {
   if (tokens.length === 0) {
@@ -29,7 +32,8 @@ export function FleetGeneralActionTokens({
             kind={token.kind}
             size={fleetDockActionTokenSize}
             exhausted={Boolean(
-              token.exhausted ||
+              viewerActionsInactive ||
+                token.exhausted ||
                 (token.kind === "trade" && tradeDisabled) ||
                 (token.kind === "interact" && interactDisabled) ||
                 (token.kind === "tactical" && tacticalDisabled),

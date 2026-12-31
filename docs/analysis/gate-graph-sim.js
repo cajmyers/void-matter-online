@@ -14,7 +14,7 @@
 // Central Nexus, share of games where every start is linked, average path lengths and dead ends.
 // It also reports "AT LEAST ONE start linked to Central": with the Nexus Hop (NEX-1, any ship at an
 // Outer Rim Nexus may travel to another one), a seat is stranded only if no start Nexus reaches the centre.
-// The 3-seat board is not modelled (its layout is provisional, MAP-1).
+// The 3-seat board is not modelled yet (its layout is settled in MAP-1).
 // Caveats: explores to completion (every reachable hex is revealed), one policy orients every
 // tile (a real table orients selfishly), and tools that cross half-connections (Warp Engineer,
 // Slip Drive, Warp Conduit) are not modelled, so "unlinked" means "no ordinary-move route".

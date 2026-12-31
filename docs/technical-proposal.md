@@ -550,7 +550,7 @@ Additions that follow from the engine design:
 - **Autosave at turn boundaries and at commit points (`SAV-2`).** A **commit point** is any step that emits an event flagged `revealsHidden` or `usesRandomness` (a tile flip, a draw, a peek, a dice roll). After one, the engine writes the **local** snapshot (IndexedDB) immediately, mid-action if need be, and queues or debounces the cloud write. Without this, reloading the page restores the last turn-boundary snapshot and lets a player scout a tile or reroll a bad result, which undo deliberately forbids (`UX-2`). The resolution stack is serialisable, so a mid-combat snapshot resumes at the exact prompt. **Consequences:** snapshot migrations must handle in-flight stack frames (so every frame kind needs a versioned shape); the save envelope gains `lastCommitDecisionIndex`; and a human reloading mid-combat resumes at the pending prompt rather than at the start of the turn.
 - **Local first.** The same envelope is written to IndexedDB, so development and offline use never need an account. Cloud sync is last-writer-wins by `decisionIndex`; if the cloud copy is ahead of the local one, ask the user.
 - **Auth:** Firebase Auth (Google sign-in, matching your personal Google project). Rules: a user may read/write only their own games.
-- **Undo (decided, Q8 and Q17):** the human can undo back to the start of the current turn, held as an in-memory snapshot taken at the turn boundary. Undo **locks for the rest of the turn as soon as any event with `revealsHidden` or `usesRandomness` is emitted** (a tile flip, a draw, a peek or any dice roll), so it cannot be used to scout or to re-roll. In practice it covers mis-clicked actions and abandoned plans. Bot turns are never undoable.
+- **Undo (decided, Q8 and Q17; refined `UX-1`, `UX-2`):** on the human's turn only, each committed action pushes onto an in-memory **undo chain**; **Undo** steps back **one action at a time** (not a single jump to turn start). The chain **clears** when the turn ends. A step with `revealsHidden` or `usesRandomness` **breaks** the chain (cannot undo before that step); **later actions the same turn** may build a new chain. Bot turns are never undoable. Authoritative wording: `design-decisions.md` `UX-1`, `UX-2`.
 - **Hosting:** Vite builds to a hashed output directory and `firebase.json` is repointed from the placeholder `public/` (single `main.js` canvas demo) to it. The existing immutable cache header on `js/css` is right for hashed filenames; `index.html` must not be cached that way (the current header pattern already excludes it).
 
 ---
@@ -626,7 +626,7 @@ One thing is now settled and simplifies the engine: **a tile is only ever reveal
 
 **Question.** With face-down tiles oriented by whoever reveals them under `MAP-6` (a gate must face the hex entered from, nothing else is checked) and full-gate-only movement, can a start Nexus always reach the Central Nexus? Redeeming needs the Central Nexus, so an unreachable centre is a soft-lock for that seat. **Outcome:** the owner pointed out the Nexus Hop (an Interact at any Outer Rim Nexus: pay 1 resource, travel to another Outer Rim Nexus, no Move action, never the Central Nexus; `NEX-1`), which I had missed because it is not in the old rulebook text. The analysis below shows the problem it solves and how much is left.
 
-**Method.** `docs/analysis/gate-graph-sim.js` (run with `node`). It builds the 2-seat and 4-seat boards, deals the real planet and Anomaly gate tables (Appendices B and C), and reveals every hex reachable from the start Nexus tiles, orienting each tile by one of three policies. 4000 games per setting. The 3-seat board is not modelled (provisional layout).
+**Method.** `docs/analysis/gate-graph-sim.js` (run with `node`). It builds the 2-seat and 4-seat boards, deals the real planet and Anomaly gate tables (Appendices B and C), and reveals every hex reachable from the start Nexus tiles, orienting each tile by one of three policies. 4000 games per setting. The 3-seat board is not modelled yet (its layout was settled after this analysis).
 
 **Results** (percent; "linked" means a route of full gate connections exists on the final board):
 
@@ -750,12 +750,12 @@ Two sequencing points worth saying aloud. First, **a human-playable UI exists fr
 
 | # | Question | Why it matters |
 |---|---|---|
-| Q1 | **Resolved:** my reading of the three diagrams in Appendix A is accepted ("probably correct"). You also stated a design property: **every start Nexus is the same distance from the Central Nexus**. I will encode that as a layout validation test (all start hexes equidistant from the centre, and a check on how far apart the starts are from each other), so a slip when authoring the layout data is caught. | Layout tables are authored from images, so the test guards against transcription errors. |
+| Q1 | **Resolved and owner signed off (Dec 2026).** Three layouts rendered at `#/dev/board-layouts`; 3-seat matches the owner diagram (not naive Appendix A ASCII alone). **Every start Nexus is the same distance from the Central Nexus** — enforced in `boardLayout.test.ts`. | `MAP-1` / `boardLayout*.ts`. |
 | Q10 | ~~Nexus gates.~~ **Resolved:** the Central Nexus has a gate on all six sides. Each Outer Rim Nexus has a gate on every side that faces a neighbouring hex and none facing off the map (section 9.1). | Every tile type now has gate data. |
 | Q11 | ~~Moving into a face-down tile.~~ **Resolved:** the revealing player orients the tile freely, subject only to one of its gates matching the gate they entered through. Entry through a gate into a face-down hex therefore always succeeds, and the same holds for Evade. | Routes into unexplored hexes need only a gate on the source side. |
 | Q14 | **Resolved.** No reveal happens without an entering ship (Comms Specialist works only on an already revealed tile). For **moves that allow half connections** (Warp Engineer, Cloaked Slip Drive Evade, Graviton Warp Conduit) the rule is looser: at least one of the two tiles must have a gate on the edge crossed. **If the tile you leave has a gate on that edge, the new tile may be oriented any way, gate or not. If it has no gate there, the new tile must be oriented so a gate faces it.** | Gives the orientation constraint in section 9.1. |
 | Q15 | **"Adjacent" resolved:** tiles can be adjacent without being connected by gates. **Owner-confirmed: "adjacent" means touching**, and Comms Specialist, Beam Projector and Long-range Sensor Specialist do not need a gate between the hexes. Adjacent and connected are two different concepts. | The engine keeps `isAdjacent` (geometry), `isConnected` (both sides) and `isHalfConnected` (one side) as separate queries, and rules text must say which it uses. |
-| Q18 | **3-seat board stagger: DEFERRED by the owner** until the UI can render the board ("easier once the UI is rendering"). The 3-seat drawing in Appendix A is **provisional**. Known facts: row widths 2, 4, 5, 6, 5, 4, 2; N1 top-row right end, N2 left end of the 6-wide row, N3 bottom-row right end; Central Nexus 4th from the left in the 6-wide row. Unsettled: the horizontal offset of rows 1, 2, 4 and 5. | The 2-seat and 4-seat layouts are unaffected. The 3-seat layout data stays a placeholder (and its Outer Rim gate counts are not final) until this is settled. |
+| Q18 | **Resolved (owner diagram, Dec 2026).** Rows from the top (r = −3 to 3) have leftmost q = 2, 0, −2, −3, −3, −2, −1. Starts **N1** (3, −3), **N2** (−3, 0), **N3** (0, 3); Central Nexus (0, 0). All starts are 3 steps from the centre (`MAP-1`). | Encoded in `apps/web/src/fixtures/board/boardLayout3Seat.ts`; 3-seat Outer Rim Nexuses have 3 gates each. |
 | Q16 | **Resolved by Q14.** A half-connection move into a face-down tile from a tile with no gate on that edge **is allowed**; the revealer must then orient the new tile so a gate faces the source. | Warp Engineer, Slip Drive and Conduit can open routes into unexplored space that a normal ship cannot. |
 | Q12 | ~~Planet gate patterns.~~ **Resolved:** `cl` = TL, TR, R; `y` = TL, R, BL; `ar` = TL, BL, BR; `al` = TR, BR, BL (Appendix C). | Planets and Anomalies are now fully specified. |
 | Q13 | **Resolved: the PDF is right.** With fewer than 4 seats a Nexus tile holds two markets (2 seats: 1 and 2 on N1, 3 and 4 on N2; 3 seats: 1 on N1, 2 and 3 on N2, 4 on N3), and a ship there may buy from either. | The layout carries `marketsAtNexus`. `design-decisions.md` section 7 ("Upgrades at the Outer Rim Nexus") has been corrected (`MAP-4`). |
@@ -765,7 +765,7 @@ Two sequencing points worth saying aloud. First, **a human-playable UI exists fr
 | Q5 | **Resolved: Decoy Launcher is used after the attacker rolls**, once the defender can see the result, before damage. | It sits in pipeline step 6 (reactions), after Temporal Echo and Repulsor Grid, as already drawn in section 4.7. |
 | Q6 | **Resolved: the first-player token holder's effects resolve first, then clockwise by seat; within one seat, by the order components were installed; remaining ties by component ID.** (Refined by `CMB-10`: the **owner picks** the order of their own simultaneous effects; install order is the default for bots, simulation and tie-breaks.) This applies to simultaneous damage events in an initiative group, Self-destruct chains, end-of-Action-phase effects and same-window reactions, unless a card says otherwise. | The engine's effect collector sorts by this key, so the order is deterministic and replayable. The engine therefore needs to record an **install sequence number** on every installed component. |
 | Q7 | **Resolved: snapshots with schema migrations; big rules changes may mark old saves "legacy".** No old engine builds are kept. | `rulesVersion` and `schemaVersion` live in every save envelope from day one; migrations are small functions run on load. |
-| Q8 | **Resolved: undo back to the start of the current action/turn only.** | The runner keeps an in-memory snapshot taken at each turn boundary and drops it when the turn ends. The scouting loophole this creates is Q17. |
+| Q8 | **Resolved: per-action undo chain on the human's turn (`UX-1`).** | The runner keeps a stack of pre-commit snapshots during the turn; Undo pops one step at a time. The chain clears at turn end; hidden reveal / dice break the chain without blocking later undos (`UX-2`, Q17). |
 | Q17 | **Resolved: undo locks the moment anything hidden is revealed or any dice are rolled in the current turn.** Undo therefore only covers harmless mis-clicks and plans, not information gained. | Engine events carry a flag (`revealsHidden` or `usesRandomness`). The runner disables undo for the rest of the turn when it sees one. Peeks (Archives, Sensor Array, Long-range Sensor Specialist), tile flips, card draws and every dice roll set the flag. **The same flag now also triggers an immediate local save (`SAV-2`).** |
 | Q19 | **Resolved (second review): terms.** game round, combatRound and turn (`TRM-1`). | Naming in state, events and card data. |
 | Q20 | **Resolved: combat model.** Free-for-all among all opposing combatants, initiative recomputed each combatRound from live speed and then frozen, run to completion, 100-combatRound guard, sequential retreat in first-player order to a full-connection hex, Maintenance combat from a start-of-step snapshot (`CMB-3` to `CMB-7`). | Section 4.7. |
@@ -809,16 +809,15 @@ Pointy-top hexes. `.` is a filler hex (a face-down planet or Anomaly), `C` the C
 
 
  3 SEATS (28 hexes)  15 planets + 9 Anomalies          Markets: N1 = 1   N2 = 2,3   N3 = 4
- PROVISIONAL: row widths, starts and centre are right; the horizontal stagger
- of rows 1, 2, 4 and 5 is NOT settled (Q18, deferred until the UI renders).
+ Confirmed from the owner's diagram (`MAP-1`, Q18).
 
-            .  N1
-         .  .  .  .
-        .  .  .  .  .
-       N2  .  .  C  .  .
-        .  .  .  .  .
-         .  .  .  .
-            .  N3
+                     .  N1
+               .  .  .  .
+          .  .  .  .  .
+        N2  .  .  C  .  .
+          .  .  .  .  .
+               .  .  .  .
+                     .  N3
 
 
  4 SEATS (37 hexes)  20 planets + 12 Anomalies         Markets: N1 = 1   N2 = 2   N3 = 3   N4 = 4
@@ -832,7 +831,7 @@ Pointy-top hexes. `.` is a filler hex (a face-down planet or Anomaly), `C` the C
            .  .  .  .
 ```
 
-In axial coordinates (q, r) with the centre at (0, 0), the regular 2-seat board puts N1 at (0, -2) and N2 at (0, 2), and the 4-seat board puts N1 at (-1, -2), N2 at (3, -2), N3 at (-3, 2) and N4 at (1, 2). The 3-seat board is irregular, so it is stored as explicit rows. All of this is to be re-checked against the images when the layout data is authored.
+In axial coordinates (q, r) with the centre at (0, 0), the regular 2-seat board puts N1 at (0, -2) and N2 at (0, 2), and the 4-seat board puts N1 at (-1, -2), N2 at (3, -2), N3 at (-3, 2) and N4 at (1, 2). The 3-seat board is irregular (`boardLayout3Seat.ts`); starts and row stagger are ruled in `MAP-1`.
 
 ## Appendix B. Anomaly tiles (seed data from the old PDF)
 
@@ -867,7 +866,7 @@ Observations: only tiles 10 and 13 have two gates (the "chokepoint" and "dense t
 
 ## Appendix C. Planet tiles (seed data from the old PDF)
 
-Twenty planets in four themed groups of five. Supply and demand numbers are the per-action caps ruled in `design-decisions.md`. The code in brackets is the planet's **warp-gate pattern** (all four confirmed by you, Q12). Usage across the 20 planets: `cl` 6, `ar` 6, `al` 6, `y` 2.
+Twenty planets in four themed groups of five. Supply and demand columns list **resource types only** (`TRD-1`; trade volume is limited by cargo, not printed counts). The code in brackets is the planet's **warp-gate pattern** (all four confirmed by you, Q12). Usage across the 20 planets: `cl` 6, `ar` 6, `al` 6, `y` 2.
 
 | Code | Gates | Status |
 |---|---|---|
@@ -880,25 +879,25 @@ These are **printed orientations**. Every planet has exactly **three** gates, an
 
 | Group | Planet (code) | Supply | Demand |
 |---|---|---|---|
-| High metal | Aethel-9 (cl) | TC 4 | H3 3, QP 2 |
-| High metal | Vulkan's Forge (y) | TC 4, H3 2 | PC 2, QP 3 |
-| High metal | Gorgon Prime (ar) | TC 5 | H3 3, PC 2 |
-| High metal | Caelum Mining Hub (al) | TC 4 | QP 4 |
-| High metal | The Iron Ring (cl) | TC 4, PC 2 | H3 4 |
-| High fuel | Zephyrus Minor (ar) | H3 4 | TC 4, QP 2 |
-| High fuel | Kraken's Breath (al) | H3 5 | TC 3, PC 2 |
-| High fuel | Osiris-4 (cl) | H3 4, TC 2 | QP 4 |
-| High fuel | Boreas Station (y) | H3 4 | TC 2, PC 3 |
-| High fuel | Neptunia Prime (ar) | H3 4, PC 2 | TC 4 |
-| High component | Nova Forge (al) | PC 4, TC 2 | H3 4, QP 2 |
-| High component | Stallos Prime (cl) | PC 4 | TC 4, H3 2 |
-| High component | Ares Citadel (ar) | PC 5, TC 2 | H3 4 |
-| High component | Steelhold Alpha (al) | PC 5 | TC 4, QP 3 |
-| High component | Vanguard Station (cl) | PC 4, H3 2 | TC 4 |
-| High tech | Solaria Prime (ar) | QP 4 | TC 2, H3 4 |
-| High tech | Xanadu Core (al) | QP 4, PC 2 | H3 4 |
-| High tech | Apex Laboratories (cl) | QP 5 | PC 4 |
-| High tech | Elysium Nexus (ar) | QP 4, H3 2 | TC 4 |
-| High tech | Chronos Research Outpost (al) | QP 4 | H3 4 |
+| High metal | Aethel-9 (cl) | TC | H3, QP |
+| High metal | Vulkan's Forge (y) | TC, H3 | PC, QP |
+| High metal | Gorgon Prime (ar) | TC | H3, PC |
+| High metal | Caelum Mining Hub (al) | TC | QP |
+| High metal | The Iron Ring (cl) | TC, PC | H3 |
+| High fuel | Zephyrus Minor (ar) | H3 | TC, QP |
+| High fuel | Kraken's Breath (al) | H3 | TC, PC |
+| High fuel | Osiris-4 (cl) | H3, TC | QP |
+| High fuel | Boreas Station (y) | H3 | TC, PC |
+| High fuel | Neptunia Prime (ar) | H3, PC | TC |
+| High component | Nova Forge (al) | PC, TC | H3, QP |
+| High component | Stallos Prime (cl) | PC | TC, H3 |
+| High component | Ares Citadel (ar) | PC, TC | H3 |
+| High component | Steelhold Alpha (al) | PC | TC, QP |
+| High component | Vanguard Station (cl) | PC, H3 | TC |
+| High tech | Solaria Prime (ar) | QP | TC, H3 |
+| High tech | Xanadu Core (al) | QP, PC | H3 |
+| High tech | Apex Laboratories (cl) | QP | PC |
+| High tech | Elysium Nexus (ar) | QP, H3 | TC |
+| High tech | Chronos Research Outpost (al) | QP | H3 |
 
 Two things this data makes visible. First, every planet supplies one or two types and demands one or two *different* types, and no planet demands what it supplies, so a trade route always spans at least two planets, which is exactly what your "route scoring" for the bot has to find. Second, with 10 planets in a 2-seat game, some resource types will be scarce on the board by chance, which the seeded draw makes reproducible and the tournament harness can measure.

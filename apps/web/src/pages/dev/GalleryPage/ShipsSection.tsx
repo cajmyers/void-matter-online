@@ -11,7 +11,7 @@ export function ShipsSection() {
     <section className={styles.section} id="ships">
       <Typography variant="h3">Ships</Typography>
       <Typography variant="body2">
-        A ship on the board is the seat colour and the seat shape, with an engine trail. Damage is shown as cubes in the
+        A ship on the board is the seat colour and the seat shape. Damage is shown as cubes in the
         hull slots (see Resources and markers); the full ship card comes with the cards.
       </Typography>
 

@@ -154,8 +154,8 @@ export function GamePaletteSection() {
                 body: {
                   kind: "planet",
                   title: "Vulkan's Forge",
-                  supply: [{ resource: "tc", amount: 4 }, { resource: "h3", amount: 2 }],
-                  demand: [{ resource: "pc", amount: 2 }, { resource: "qp", amount: 3 }],
+                  supply: ["tc", "h3"],
+                  demand: ["pc", "qp"],
                   lockedDemand: 1,
                   selected: true,
                   ...(planetDetailArt("Vulkan's Forge") ? { detailArt: planetDetailArt("Vulkan's Forge") } : {}),

@@ -31,7 +31,7 @@ describe("tradeLegalityForShip", () => {
     expect(legality.reason).toBe("notOnPlanet");
   });
 
-  it("blocks Trade on Vulkan's Forge with rival ships present", () => {
+  it("blocks Trade on Vulkan's Forge while rival ships share the hex (`TRD-2`)", () => {
     const ship = midGame4SeatView.viewerFleet.ships.find((row) => row.instanceId === "seat1-corvette-b");
     expect(ship).toBeDefined();
     if (!ship) return;
