@@ -21,7 +21,13 @@ import { devPagesEnabled } from "../../app/devPages";
 import { DevPagesMenu } from "../../app/DevPagesMenu";
 import { appNavLinks } from "../../app/navLinks";
 import { useHashRoute } from "../../app/useHashRoute";
-import { midGame4SeatHiddenTileAt, midGame4SeatView } from "../../fixtures/scenarios/midGame4Seat";
+import { midGame4SeatHiddenTileAt } from "../../fixtures/scenarios/midGame4Seat";
+import {
+  defaultTableScenario,
+  loadTableScenario,
+} from "../../fixtures/scenarios/scenarioRegistry";
+import type { TableScenarioId } from "../../fixtures/scenarios/scenarioIds";
+import { ScenarioToolbar } from "../../components/table/ScenarioToolbar";
 import {
   cancelTableOrientTile,
   confirmTableMoveDestination,
@@ -109,7 +115,7 @@ export default function TablePage() {
   }, []);
   const hudRef = useRef<HTMLElement>(null);
   const path = useHashRoute();
-  const [tableView, setTableView] = useState<GameView>(() => midGame4SeatView);
+  const [tableView, setTableView] = useState<GameView>(() => defaultTableScenario());
   const view = tableView;
   const devLinks = appNavLinks;
   const [inspectorHex, setInspectorHex] = useState<MapHexView | null>(null);
@@ -205,6 +211,28 @@ export default function TablePage() {
     setMoveDestinationHex(null);
     setHoveredShipInstanceId(null);
   }, []);
+
+  const onScenarioSelect = useCallback(
+    (id: TableScenarioId) => {
+      let next;
+      try {
+        next = loadTableScenario(id);
+      } catch {
+        return;
+      }
+      setTableView(next);
+      setUndoStack([]);
+      dismissPrompt();
+      setInspectorHex(null);
+      setInspectorCard(null);
+      setInspectorDiscard(null);
+      setSelectedShipInstanceId(null);
+      setOpenRivalSeat(null);
+      setCloseMarketsSignal((signal) => signal + 1);
+      setCloseFleetSignal((signal) => signal + 1);
+    },
+    [dismissPrompt],
+  );
 
   const dismissActionPrompt = useCallback(() => {
     setActionPrompt((current) => {
@@ -1061,6 +1089,7 @@ export default function TablePage() {
           />
         </div>
         <div className={styles.hudMenu}>
+          <ScenarioToolbar activeScenarioId={view.scenarioId} onSelect={onScenarioSelect} />
           {devPagesEnabled ? <DevPagesMenu path={path} links={devLinks} embedded /> : null}
         </div>
       </header>
