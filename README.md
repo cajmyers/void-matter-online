@@ -56,6 +56,16 @@ pnpm deploy:preview
 
 Live URL: `https://void-matter-online.web.app` (and `.firebaseapp.com`).
 
+### Site sign-in (production / preview builds)
+
+Hosted builds require **Google sign-in** (Firebase Auth). Local `pnpm dev` skips auth unless `VITE_REQUIRE_AUTH=true` in `apps/web/.env.development.local`.
+
+**Firebase Console (one-time):** [Authentication](https://console.firebase.google.com/project/void-matter-online/authentication) → **Sign-in method** → enable **Google**. Under **Settings → Authorized domains**, ensure `void-matter-online.web.app` is listed (Hosting on the same project usually adds it).
+
+Signed-in users appear under **Authentication → Users**. The app also logs sign-in to the browser console (`[Void Matter auth] signed in`, with email and uid).
+
+**Note:** This is a **client-side gate** for a private preview—not DRM. It keeps casual visitors out; do not treat it as a secrets vault.
+
 **One-time GitHub setup**
 
 - Repository secret **`FIREBASE_SERVICE_ACCOUNT`**: JSON key for a Google service account that can deploy Hosting on project `void-matter-online` (Firebase console → Project settings → Service accounts → Generate new private key). Grant **Firebase Hosting Admin** (or use the default Firebase admin SA for the project).
