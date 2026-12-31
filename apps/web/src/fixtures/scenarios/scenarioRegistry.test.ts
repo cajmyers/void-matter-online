@@ -35,12 +35,15 @@ describe("scenarioRegistry", () => {
       "damageChoice",
       "reactionWindow",
       "payment3for1",
+      "botTurnPlayback",
+      "maintenanceStep",
+      "gameOver",
+      "stranded",
     ]);
   });
 
-  it("throws for scenarios not yet authored", () => {
-    expect(() => loadTableScenario("botTurnPlayback")).toThrow(/not implemented/i);
-    expect(tableScenarioDefinition("botTurnPlayback").ready).toBe(false);
+  it("has no unimplemented table scenarios left in the catalog", () => {
+    expect(readyTableScenarioIds()).toHaveLength(tableScenarioCatalog.length);
   });
 
   it("covers every combat scenario id", () => {

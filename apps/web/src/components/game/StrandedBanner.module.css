@@ -1,0 +1,23 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  padding: var(--spacing-1) var(--spacing-2);
+  background: color-mix(in srgb, var(--palette-warning-main) 12%, var(--palette-background-paper));
+  border: 1px solid var(--palette-warning-main);
+  border-radius: var(--shape-border-radius);
+}
+
+.kicker {
+  color: var(--palette-warning-light);
+}
+
+.headline {
+  margin: 0;
+  color: var(--palette-text-primary);
+}
+
+.detail {
+  margin: 0;
+  color: var(--palette-text-secondary);
+}

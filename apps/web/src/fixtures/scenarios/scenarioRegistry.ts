@@ -5,7 +5,11 @@ import { combatInProgressView } from "./combatInProgress";
 import { midGame2SeatHiddenTileAt, midGame2SeatView } from "./midGame2Seat";
 import { midGame4SeatHiddenTileAt, midGame4SeatView } from "./midGame4Seat";
 import { blockadeHiddenTileAt, blockadeView } from "./blockade";
+import { botTurnPlaybackView } from "./botTurnPlayback";
 import { damageChoiceView } from "./damageChoice";
+import { gameOverView } from "./gameOver";
+import { maintenanceStepView } from "./maintenanceStep";
+import { strandedView } from "./stranded";
 import { payment3for1View } from "./payment3for1";
 import { reactionWindowView } from "./reactionWindow";
 import { setup2SeatHiddenTileAt, setup2SeatView } from "./setup2Seat";
@@ -108,25 +112,29 @@ const tableScenarios: Record<TableScenarioId, TableScenarioDefinition> = {
     id: "botTurnPlayback",
     label: "Bot turn playback",
     summary: "Bot action banner, one action at a time.",
-    ready: false,
+    ready: true,
+    load: () => botTurnPlaybackView,
   },
   maintenanceStep: {
     id: "maintenanceStep",
     label: "Maintenance step",
     summary: "Ten-step Maintenance list with current step lit.",
-    ready: false,
+    ready: true,
+    load: () => maintenanceStepView,
   },
   gameOver: {
     id: "gameOver",
     label: "Game over",
     summary: "Third VM taken, immediate end.",
-    ready: false,
+    ready: true,
+    load: () => gameOverView,
   },
   stranded: {
     id: "stranded",
     label: "Stranded",
     summary: "Soft-lock stranded banner (CON-1).",
-    ready: false,
+    ready: true,
+    load: () => strandedView,
   },
 };
 

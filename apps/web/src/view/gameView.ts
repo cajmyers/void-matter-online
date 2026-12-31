@@ -39,4 +39,10 @@ export interface GameView {
   readonly centralNexusPassSupply: FactionPoolView;
   /** Fixture-only pending prompt; on `#/` local token presses override until cleared. */
   readonly pending?: TablePromptView;
+  /** Bot playback copy while `activeSeat` is not the viewer (`design-decisions.md` §2). */
+  readonly botTurnAction?: string;
+  /** Third VM taken (`implementation-plan.md` §5.4 `gameOver`). */
+  readonly gameOver?: { readonly winnerLabel: string };
+  /** Connectivity soft-lock flag (`CON-1`). */
+  readonly stranded?: { readonly seatLabel: string };
 }
