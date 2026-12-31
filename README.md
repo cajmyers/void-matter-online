@@ -47,13 +47,29 @@ pnpm deploy:preview
 
 ## Release deploy
 
+### GitHub (staging → main → live)
+
+1. Merge feature work into **`staging`** (open PRs target `staging`, not `main`).
+2. Open a pull request **`staging` → `main`** (reuse the same release PR each time if you like; sync the branch when staging moves).
+3. Wait for the **CI** workflow on that PR to pass.
+4. Add the **`deploy`** label to the PR. That triggers [**Deploy production**](.github/workflows/deploy-production.yml), which merges the PR into `main` and runs `pnpm deploy:release` to Firebase Hosting.
+
+Live URL: `https://void-matter-online.web.app` (and `.firebaseapp.com`).
+
+**One-time GitHub setup**
+
+- Repository secret **`FIREBASE_SERVICE_ACCOUNT`**: JSON key for a Google service account that can deploy Hosting on project `void-matter-online` (Firebase console → Project settings → Service accounts → Generate new private key). Grant **Firebase Hosting Admin** (or use the default Firebase admin SA for the project).
+- Label **`deploy`** on the repo ([Labels](https://github.com/cajmyers/void-matter-online/labels)) — create it if missing (e.g. green `#0E8A16`).
+- Optional: branch protection on `main` requiring the **CI** check before merge.
+- **Bootstrap:** GitHub reads `pull_request` workflows from **`main`**. The first time, get `.github/workflows/` onto `main` (e.g. merge a small PR or your first `staging` → `main` merge without the label). After that, use the **`deploy`** label on release PRs.
+
+### Manual (local)
+
 From this directory (under `~/dev/projects/personal/` so gcloud + Firebase use personal credentials):
 
 ```bash
 pnpm deploy:release   # production build, then firebase deploy --only hosting
 ```
-
-Live URL after first deploy: `https://void-matter-online.web.app` (and `.firebaseapp.com`).
 
 ## Docs
 
