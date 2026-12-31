@@ -1,15 +1,22 @@
 import type { CombatView } from "../../view/combatView";
 import type { GameView } from "../../view/gameView";
+import type { MapTileView } from "../../view/mapView";
 import { combatInProgressView } from "./combatInProgress";
-import { midGame4SeatView } from "./midGame4Seat";
+import { midGame2SeatHiddenTileAt, midGame2SeatView } from "./midGame2Seat";
+import { midGame4SeatHiddenTileAt, midGame4SeatView } from "./midGame4Seat";
+import { setup2SeatHiddenTileAt, setup2SeatView } from "./setup2Seat";
+import { setup4SeatHiddenTileAt, setup4SeatView } from "./setup4Seat";
 import {
   type CombatScenarioId,
   type TableScenarioId,
   combatScenarioIds,
   defaultCombatScenarioId,
   defaultTableScenarioId,
+  isTableScenarioId,
   tableScenarioIds,
 } from "./scenarioIds";
+
+export type HiddenTileAt = (q: number, r: number) => MapTileView | undefined;
 
 export type TableScenarioDefinition = {
   readonly id: TableScenarioId;
@@ -33,19 +40,22 @@ const tableScenarios: Record<TableScenarioId, TableScenarioDefinition> = {
     id: "setup2Seat",
     label: "Setup · 2 seats",
     summary: "Fresh MAP-1 board, face-down tiles, start Nexuses.",
-    ready: false,
+    ready: true,
+    load: () => setup2SeatView,
   },
   setup4Seat: {
     id: "setup4Seat",
     label: "Setup · 4 seats",
     summary: "Fresh MAP-4 board, face-down tiles, start Nexuses.",
-    ready: false,
+    ready: true,
+    load: () => setup4SeatView,
   },
   midGame2Seat: {
     id: "midGame2Seat",
     label: "Mid-game · 2 seats",
     summary: "Revealed tiles, cargo, pool, installed upgrades.",
-    ready: false,
+    ready: true,
+    load: () => midGame2SeatView,
   },
   midGame4Seat: {
     id: "midGame4Seat",
@@ -175,4 +185,22 @@ export function defaultCombatScenario(): CombatView {
 
 export function readyTableScenarioIds(): readonly TableScenarioId[] {
   return tableScenarioCatalog.filter((row) => row.ready).map((row) => row.id);
+}
+
+const hiddenTileAtByScenario: Partial<Record<TableScenarioId, HiddenTileAt>> = {
+  setup2Seat: setup2SeatHiddenTileAt,
+  setup4Seat: setup4SeatHiddenTileAt,
+  midGame2Seat: midGame2SeatHiddenTileAt,
+  midGame4Seat: midGame4SeatHiddenTileAt,
+};
+
+export function tableScenarioHiddenTileAt(id: TableScenarioId): HiddenTileAt {
+  return hiddenTileAtByScenario[id] ?? midGame4SeatHiddenTileAt;
+}
+
+export function hiddenTileAtForScenarioId(scenarioId: string): HiddenTileAt {
+  if (isTableScenarioId(scenarioId)) {
+    return tableScenarioHiddenTileAt(scenarioId);
+  }
+  return midGame4SeatHiddenTileAt;
 }

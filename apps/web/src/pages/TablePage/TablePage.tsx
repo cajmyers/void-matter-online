@@ -21,9 +21,9 @@ import { devPagesEnabled } from "../../app/devPages";
 import { DevPagesMenu } from "../../app/DevPagesMenu";
 import { appNavLinks } from "../../app/navLinks";
 import { useHashRoute } from "../../app/useHashRoute";
-import { midGame4SeatHiddenTileAt } from "../../fixtures/scenarios/midGame4Seat";
 import {
   defaultTableScenario,
+  hiddenTileAtForScenarioId,
   loadTableScenario,
 } from "../../fixtures/scenarios/scenarioRegistry";
 import type { TableScenarioId } from "../../fixtures/scenarios/scenarioIds";
@@ -117,6 +117,10 @@ export default function TablePage() {
   const path = useHashRoute();
   const [tableView, setTableView] = useState<GameView>(() => defaultTableScenario());
   const view = tableView;
+  const hiddenTileAt = useMemo(
+    () => hiddenTileAtForScenarioId(view.scenarioId),
+    [view.scenarioId],
+  );
   const devLinks = appNavLinks;
   const [inspectorHex, setInspectorHex] = useState<MapHexView | null>(null);
   const [inspectorCard, setInspectorCard] = useState<TableCardInspectTarget | null>(null);
@@ -643,7 +647,7 @@ export default function TablePage() {
       snapshot,
       movePrompt,
       { q: moveDestinationHex.q, r: moveDestinationHex.r },
-      midGame4SeatHiddenTileAt,
+      hiddenTileAt,
     );
     if (result.breaksUndoChain) {
       setUndoStack([]);
@@ -662,7 +666,7 @@ export default function TablePage() {
       setHoveredShipInstanceId(null);
     }
     setActionPrompt(nextPrompt);
-  }, [moveDestinationHex, movePrompt, tableView]);
+  }, [hiddenTileAt, moveDestinationHex, movePrompt, tableView]);
 
   const onEvadeConfirm = useCallback(() => {
     if (!evadeDestinationPrompt || !moveDestinationHex) {
@@ -673,7 +677,7 @@ export default function TablePage() {
       snapshot,
       evadeDestinationPrompt,
       { q: moveDestinationHex.q, r: moveDestinationHex.r },
-      midGame4SeatHiddenTileAt,
+      hiddenTileAt,
     );
     if (result.breaksUndoChain) {
       setUndoStack([]);
@@ -692,7 +696,7 @@ export default function TablePage() {
       setHoveredShipInstanceId(null);
     }
     setActionPrompt(nextPrompt);
-  }, [evadeDestinationPrompt, moveDestinationHex, tableView]);
+  }, [evadeDestinationPrompt, hiddenTileAt, moveDestinationHex, tableView]);
 
   const onNexusHopDestinationContinue = useCallback(() => {
     if (!nexusHopDestinationPrompt || !moveDestinationHex) {

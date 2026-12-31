@@ -24,12 +24,17 @@ describe("scenarioRegistry", () => {
     expect(loadCombatScenario().scenarioId).toBe("combatInProgress");
   });
 
-  it("marks only midGame4Seat ready until more fixtures land", () => {
-    expect(readyTableScenarioIds()).toEqual(["midGame4Seat"]);
+  it("marks wave A and midGame4Seat ready", () => {
+    expect(readyTableScenarioIds()).toEqual([
+      "setup2Seat",
+      "setup4Seat",
+      "midGame2Seat",
+      "midGame4Seat",
+    ]);
   });
 
   it("throws for scenarios not yet authored", () => {
-    expect(() => loadTableScenario("setup2Seat")).toThrow(/not implemented/i);
+    expect(() => loadTableScenario("blockade")).toThrow(/not implemented/i);
     expect(tableScenarioDefinition("blockade").ready).toBe(false);
   });
 
