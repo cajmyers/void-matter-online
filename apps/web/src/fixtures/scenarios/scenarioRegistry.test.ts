@@ -30,12 +30,14 @@ describe("scenarioRegistry", () => {
       "setup4Seat",
       "midGame2Seat",
       "midGame4Seat",
+      "blockade",
+      "tileOrientation",
     ]);
   });
 
   it("throws for scenarios not yet authored", () => {
-    expect(() => loadTableScenario("blockade")).toThrow(/not implemented/i);
-    expect(tableScenarioDefinition("blockade").ready).toBe(false);
+    expect(() => loadTableScenario("damageChoice")).toThrow(/not implemented/i);
+    expect(tableScenarioDefinition("damageChoice").ready).toBe(false);
   });
 
   it("covers every combat scenario id", () => {

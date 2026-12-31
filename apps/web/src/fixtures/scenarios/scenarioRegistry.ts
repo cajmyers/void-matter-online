@@ -4,8 +4,10 @@ import type { MapTileView } from "../../view/mapView";
 import { combatInProgressView } from "./combatInProgress";
 import { midGame2SeatHiddenTileAt, midGame2SeatView } from "./midGame2Seat";
 import { midGame4SeatHiddenTileAt, midGame4SeatView } from "./midGame4Seat";
+import { blockadeHiddenTileAt, blockadeView } from "./blockade";
 import { setup2SeatHiddenTileAt, setup2SeatView } from "./setup2Seat";
 import { setup4SeatHiddenTileAt, setup4SeatView } from "./setup4Seat";
+import { tileOrientationHiddenTileAt, tileOrientationView } from "./tileOrientation";
 import {
   type CombatScenarioId,
   type TableScenarioId,
@@ -68,13 +70,15 @@ const tableScenarios: Record<TableScenarioId, TableScenarioDefinition> = {
     id: "blockade",
     label: "Blockade",
     summary: "Opposing ship on Central Nexus, pinned markers, greyed actions.",
-    ready: false,
+    ready: true,
+    load: () => blockadeView,
   },
   tileOrientation: {
     id: "tileOrientation",
     label: "Tile orientation",
     summary: "After face-down entry: flip visible, pending orientTile.",
-    ready: false,
+    ready: true,
+    load: () => tileOrientationView,
   },
   damageChoice: {
     id: "damageChoice",
@@ -192,6 +196,8 @@ const hiddenTileAtByScenario: Partial<Record<TableScenarioId, HiddenTileAt>> = {
   setup4Seat: setup4SeatHiddenTileAt,
   midGame2Seat: midGame2SeatHiddenTileAt,
   midGame4Seat: midGame4SeatHiddenTileAt,
+  blockade: blockadeHiddenTileAt,
+  tileOrientation: tileOrientationHiddenTileAt,
 };
 
 export function tableScenarioHiddenTileAt(id: TableScenarioId): HiddenTileAt {

@@ -636,7 +636,8 @@ export default function TablePage() {
     return undefined;
   }, [actionPrompt, moveDestinationHex, tableView.map]);
 
-  const orientPrompt = actionPrompt?.kind === "orientTile" ? actionPrompt : undefined;
+  const orientPrompt =
+    pendingPrompt?.kind === "orientTile" ? pendingPrompt : undefined;
 
   const onMoveConfirm = useCallback(() => {
     if (!movePrompt || !moveDestinationHex || movePrompt.moveBlocked) {
@@ -731,24 +732,34 @@ export default function TablePage() {
     [actionPrompt, dismissPrompt, tableView],
   );
 
-  const onOrientSelectRotation = useCallback((steps: number) => {
-    setActionPrompt((current) => {
-      if (current?.kind !== "orientTile") {
-        return current;
-      }
-      const nextPrompt = { ...current, selectedRotationSteps: steps };
-      setTableView((prior) => previewOrientRotationOnMap(prior, nextPrompt, steps));
-      return nextPrompt;
-    });
-  }, []);
+  const onOrientSelectRotation = useCallback(
+    (steps: number) => {
+      setActionPrompt((current) => {
+        const base =
+          current?.kind === "orientTile"
+            ? current
+            : tableView.pending?.kind === "orientTile"
+              ? tableView.pending
+              : null;
+        if (!base) {
+          return current;
+        }
+        const nextPrompt = { ...base, selectedRotationSteps: steps };
+        setTableView((prior) => previewOrientRotationOnMap(prior, nextPrompt, steps));
+        return nextPrompt;
+      });
+    },
+    [tableView.pending],
+  );
 
   const onOrientConfirm = useCallback(() => {
     if (!orientPrompt) {
       return;
     }
-    setTableView((current) =>
-      confirmTableOrientTile(current, orientPrompt, orientPrompt.selectedRotationSteps),
-    );
+    setTableView((current) => ({
+      ...confirmTableOrientTile(current, orientPrompt, orientPrompt.selectedRotationSteps),
+      pending: undefined,
+    }));
     setActionPrompt(null);
     setMoveDestinationHex(null);
     setHoveredShipInstanceId(null);
