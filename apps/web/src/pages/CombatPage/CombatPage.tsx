@@ -1,24 +1,23 @@
-import { useMemo } from "react";
 import { Button } from "../../components/Button/Button";
 import { CombatLog } from "../../components/game/CombatLog";
 import { Typography } from "../../components/Typography/Typography";
 import { VoidMatterLogo } from "../../components/game/VoidMatterLogo";
 import { SpaceBackdrop } from "../../components/game/SpaceBackdrop";
-import {
-  combatInProgressView,
-  combatViewFromHandoff,
-} from "../../fixtures/scenarios/combatInProgress";
+import { combatViewFromHandoff } from "../../fixtures/scenarios/combatInProgress";
+import { defaultCombatScenario } from "../../fixtures/scenarios/scenarioRegistry";
 import { clearCombatEntryHandoff, readCombatEntryHandoff } from "../../view/combatEntry";
 import styles from "./CombatPage.module.css";
 
+function combatViewForPage() {
+  const handoff = readCombatEntryHandoff();
+  if (handoff) {
+    return combatViewFromHandoff(handoff);
+  }
+  return defaultCombatScenario();
+}
+
 export default function CombatPage() {
-  const combatView = useMemo(() => {
-    const handoff = readCombatEntryHandoff();
-    if (handoff) {
-      return combatViewFromHandoff(handoff);
-    }
-    return combatInProgressView;
-  }, []);
+  const combatView = combatViewForPage();
 
   return (
     <div className={styles.page}>

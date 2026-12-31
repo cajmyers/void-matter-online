@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HexDefs } from "../../components/hex/HexTile";
+import { BotTurnBanner } from "../../components/game/BotTurnBanner";
+import { GameOverBanner } from "../../components/game/GameOverBanner";
+import { MaintenanceStepList } from "../../components/game/MaintenanceStepList";
 import { PhaseBanner } from "../../components/game/PhaseBanner";
 import { VoidMatterLogo } from "../../components/game/VoidMatterLogo";
 import { VmTrackerRow } from "../../components/game/VmTrackerRow";
@@ -21,7 +24,13 @@ import { devPagesEnabled } from "../../app/devPages";
 import { DevPagesMenu } from "../../app/DevPagesMenu";
 import { appNavLinks } from "../../app/navLinks";
 import { useHashRoute } from "../../app/useHashRoute";
-import { midGame4SeatHiddenTileAt, midGame4SeatView } from "../../fixtures/scenarios/midGame4Seat";
+import {
+  defaultTableScenario,
+  hiddenTileAtForScenarioId,
+  loadTableScenario,
+} from "../../fixtures/scenarios/scenarioRegistry";
+import type { TableScenarioId } from "../../fixtures/scenarios/scenarioIds";
+import { ScenarioToolbar } from "../../components/table/ScenarioToolbar";
 import {
   cancelTableOrientTile,
   confirmTableMoveDestination,
@@ -109,8 +118,12 @@ export default function TablePage() {
   }, []);
   const hudRef = useRef<HTMLElement>(null);
   const path = useHashRoute();
-  const [tableView, setTableView] = useState<GameView>(() => midGame4SeatView);
+  const [tableView, setTableView] = useState<GameView>(() => defaultTableScenario());
   const view = tableView;
+  const hiddenTileAt = useMemo(
+    () => hiddenTileAtForScenarioId(view.scenarioId),
+    [view.scenarioId],
+  );
   const devLinks = appNavLinks;
   const [inspectorHex, setInspectorHex] = useState<MapHexView | null>(null);
   const [inspectorCard, setInspectorCard] = useState<TableCardInspectTarget | null>(null);
@@ -205,6 +218,28 @@ export default function TablePage() {
     setMoveDestinationHex(null);
     setHoveredShipInstanceId(null);
   }, []);
+
+  const onScenarioSelect = useCallback(
+    (id: TableScenarioId) => {
+      let next;
+      try {
+        next = loadTableScenario(id);
+      } catch {
+        return;
+      }
+      setTableView(next);
+      setUndoStack([]);
+      dismissPrompt();
+      setInspectorHex(null);
+      setInspectorCard(null);
+      setInspectorDiscard(null);
+      setSelectedShipInstanceId(null);
+      setOpenRivalSeat(null);
+      setCloseMarketsSignal((signal) => signal + 1);
+      setCloseFleetSignal((signal) => signal + 1);
+    },
+    [dismissPrompt],
+  );
 
   const dismissActionPrompt = useCallback(() => {
     setActionPrompt((current) => {
@@ -604,7 +639,8 @@ export default function TablePage() {
     return undefined;
   }, [actionPrompt, moveDestinationHex, tableView.map]);
 
-  const orientPrompt = actionPrompt?.kind === "orientTile" ? actionPrompt : undefined;
+  const orientPrompt =
+    pendingPrompt?.kind === "orientTile" ? pendingPrompt : undefined;
 
   const onMoveConfirm = useCallback(() => {
     if (!movePrompt || !moveDestinationHex || movePrompt.moveBlocked) {
@@ -615,7 +651,7 @@ export default function TablePage() {
       snapshot,
       movePrompt,
       { q: moveDestinationHex.q, r: moveDestinationHex.r },
-      midGame4SeatHiddenTileAt,
+      hiddenTileAt,
     );
     if (result.breaksUndoChain) {
       setUndoStack([]);
@@ -634,7 +670,7 @@ export default function TablePage() {
       setHoveredShipInstanceId(null);
     }
     setActionPrompt(nextPrompt);
-  }, [moveDestinationHex, movePrompt, tableView]);
+  }, [hiddenTileAt, moveDestinationHex, movePrompt, tableView]);
 
   const onEvadeConfirm = useCallback(() => {
     if (!evadeDestinationPrompt || !moveDestinationHex) {
@@ -645,7 +681,7 @@ export default function TablePage() {
       snapshot,
       evadeDestinationPrompt,
       { q: moveDestinationHex.q, r: moveDestinationHex.r },
-      midGame4SeatHiddenTileAt,
+      hiddenTileAt,
     );
     if (result.breaksUndoChain) {
       setUndoStack([]);
@@ -664,7 +700,7 @@ export default function TablePage() {
       setHoveredShipInstanceId(null);
     }
     setActionPrompt(nextPrompt);
-  }, [evadeDestinationPrompt, moveDestinationHex, tableView]);
+  }, [evadeDestinationPrompt, hiddenTileAt, moveDestinationHex, tableView]);
 
   const onNexusHopDestinationContinue = useCallback(() => {
     if (!nexusHopDestinationPrompt || !moveDestinationHex) {
@@ -699,24 +735,34 @@ export default function TablePage() {
     [actionPrompt, dismissPrompt, tableView],
   );
 
-  const onOrientSelectRotation = useCallback((steps: number) => {
-    setActionPrompt((current) => {
-      if (current?.kind !== "orientTile") {
-        return current;
-      }
-      const nextPrompt = { ...current, selectedRotationSteps: steps };
-      setTableView((prior) => previewOrientRotationOnMap(prior, nextPrompt, steps));
-      return nextPrompt;
-    });
-  }, []);
+  const onOrientSelectRotation = useCallback(
+    (steps: number) => {
+      setActionPrompt((current) => {
+        const base =
+          current?.kind === "orientTile"
+            ? current
+            : tableView.pending?.kind === "orientTile"
+              ? tableView.pending
+              : null;
+        if (!base) {
+          return current;
+        }
+        const nextPrompt = { ...base, selectedRotationSteps: steps };
+        setTableView((prior) => previewOrientRotationOnMap(prior, nextPrompt, steps));
+        return nextPrompt;
+      });
+    },
+    [tableView.pending],
+  );
 
   const onOrientConfirm = useCallback(() => {
     if (!orientPrompt) {
       return;
     }
-    setTableView((current) =>
-      confirmTableOrientTile(current, orientPrompt, orientPrompt.selectedRotationSteps),
-    );
+    setTableView((current) => ({
+      ...confirmTableOrientTile(current, orientPrompt, orientPrompt.selectedRotationSteps),
+      pending: undefined,
+    }));
     setActionPrompt(null);
     setMoveDestinationHex(null);
     setHoveredShipInstanceId(null);
@@ -1061,6 +1107,7 @@ export default function TablePage() {
           />
         </div>
         <div className={styles.hudMenu}>
+          <ScenarioToolbar activeScenarioId={view.scenarioId} onSelect={onScenarioSelect} />
           {devPagesEnabled ? <DevPagesMenu path={path} links={devLinks} embedded /> : null}
         </div>
       </header>
@@ -1080,6 +1127,22 @@ export default function TablePage() {
       <div className={styles.playfield}>
         <div className={styles.playfieldRow}>
           <div ref={onTableRegionRef} className={styles.table}>
+          {view.gameOver ? (
+            <div className={styles.gameOverOverlay}>
+              <GameOverBanner winnerLabel={view.gameOver.winnerLabel} />
+            </div>
+          ) : null}
+          {(view.botTurnAction && showBotTurnContinue) ||
+          (view.phase === "Maintenance" && view.maintenanceStep) ? (
+            <div className={styles.tableChrome}>
+              {view.botTurnAction && showBotTurnContinue ? (
+                <BotTurnBanner seatLabel={activeSeatLabel} actionSummary={view.botTurnAction} />
+              ) : null}
+              {view.phase === "Maintenance" && view.maintenanceStep ? (
+                <MaintenanceStepList currentStep={view.maintenanceStep} />
+              ) : null}
+            </div>
+          ) : null}
           <SpaceBackdrop />
           <BoardViewport wheelRegionRef={tableRegionRef}>
             <GameBoard

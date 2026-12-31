@@ -149,6 +149,22 @@ export type TablePromptView =
       readonly interactPurchase?: InteractPurchaseTarget;
     })
   | (TablePromptBase & {
+      readonly kind: "damageChoice";
+      readonly headline: string;
+      readonly lead: string;
+      readonly canTakeCubes: boolean;
+      readonly cubeLabel: string;
+      readonly componentLabel: string;
+      readonly hint?: string;
+    })
+  | (TablePromptBase & {
+      readonly kind: "reactionYesNo";
+      readonly reactionName: string;
+      readonly trigger: string;
+      readonly cost: readonly ResourceId[];
+      readonly exchange?: { readonly need: ResourceId; readonly substitute: ResourceId };
+    })
+  | (TablePromptBase & {
       readonly kind: "orientTile";
       readonly shipInstanceId: string;
       readonly shipName: string;

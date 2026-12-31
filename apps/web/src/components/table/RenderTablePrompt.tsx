@@ -13,7 +13,9 @@ import { ChooseTacticalKindPrompt } from "../prompts/ChooseTacticalKindPrompt";
 import { EvadeDestinationPrompt } from "../prompts/EvadeDestinationPrompt";
 import { TacticalRepairConfirmPrompt } from "../prompts/TacticalRepairConfirmPrompt";
 import { PassPickResourcePrompt } from "../prompts/PassPickResourcePrompt";
+import { DamageChoicePrompt } from "../prompts/DamageChoicePrompt";
 import { PayCostPrompt } from "../prompts/PayCostPrompt";
+import { ReactionYesNoPrompt } from "../prompts/ReactionYesNoPrompt";
 import { MoveConfirmPrompt } from "../prompts/MoveConfirmPrompt";
 import { PickHexPrompt } from "../prompts/PickHexPrompt";
 import { TableOrientTilePrompt } from "../prompts/TableOrientTilePrompt";
@@ -274,6 +276,26 @@ export function RenderTablePrompt({
           exchange={prompt.exchange}
           onPay={prompt.interactPurchase ? onInteractPayCost : undefined}
           onCancel={onInteractCancel}
+        />
+      );
+    case "damageChoice":
+      return (
+        <DamageChoicePrompt
+          headline={prompt.headline}
+          lead={prompt.lead}
+          canTakeCubes={prompt.canTakeCubes}
+          cubeLabel={prompt.cubeLabel}
+          componentLabel={prompt.componentLabel}
+          hint={prompt.hint}
+        />
+      );
+    case "reactionYesNo":
+      return (
+        <ReactionYesNoPrompt
+          reactionName={prompt.reactionName}
+          trigger={prompt.trigger}
+          cost={prompt.cost}
+          exchange={prompt.exchange}
         />
       );
     case "orientTile":

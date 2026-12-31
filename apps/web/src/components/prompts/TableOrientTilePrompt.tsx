@@ -29,7 +29,6 @@ export interface TableOrientTilePromptProps {
 /** Mid-move orient sub-prompt on `#/` (`MAP-6`). */
 export function TableOrientTilePrompt({
   shipName,
-  entryEdge,
   tile,
   rotationSteps,
   selectedRotationSteps,
@@ -48,7 +47,7 @@ export function TableOrientTilePrompt({
       fitContent
       title="Orient tile"
       headline={`${shipName}: ${headline}`}
-      lead={`Entry gate must be on edge ${entryEdge} (hex you came from). Confirm to finish the move.`}
+      lead="Choose a rotation that keeps your entry gate connected to the hex you moved from."
     >
       <div className={shared.rotationRow}>
         {options.map((option) => {
@@ -66,7 +65,9 @@ export function TableOrientTilePrompt({
               onClick={() => onSelectRotation?.(option.steps)}
             >
               <HexTileFigureSvg tiles={[{ body, gates }]} size={64} ariaLabel={option.label} />
-              <Typography variant="caption">{option.label}</Typography>
+              <Typography variant="body1" className={shared.rotationPreviewLabel}>
+                {option.label}
+              </Typography>
             </button>
           );
         })}

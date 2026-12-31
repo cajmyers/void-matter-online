@@ -156,6 +156,28 @@
   flex-direction: column;
   align-items: center;
   gap: var(--gap-xs);
+  padding: var(--spacing-1);
+  border: 1px solid var(--palette-divider);
+  border-radius: var(--shape-border-radius);
+  background: #000;
+  color: var(--palette-text-primary);
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+.rotationPreview:hover {
+  border-color: var(--palette-primary-main);
+}
+
+.rotationPreview[aria-pressed="true"] {
+  border-color: var(--palette-primary-light);
+  box-shadow: var(--glow-primary);
+}
+
+.rotationPreviewLabel {
+  font-weight: var(--text-weight-strong);
+  color: #fff;
 }
 
 .dicePool {

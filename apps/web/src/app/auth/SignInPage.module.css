@@ -1,0 +1,60 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-4);
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--palette-primary-main) 18%, transparent), transparent 55%),
+    var(--palette-background-default);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-md);
+  width: min(100%, 22rem);
+  padding: var(--spacing-4);
+  border-radius: var(--shape-border-radius-md);
+  border: 1px solid var(--palette-divider);
+  background: color-mix(in srgb, var(--palette-background-paper) 94%, transparent);
+  box-shadow: var(--shadow-elev-2);
+}
+
+.logo {
+  display: flex;
+  justify-content: center;
+}
+
+.title {
+  color: var(--palette-primary-main);
+  text-align: center;
+}
+
+.lead {
+  color: var(--palette-text-secondary);
+  text-align: center;
+}
+
+.googleButton {
+  margin-top: var(--spacing-1);
+  width: 100%;
+  padding: var(--spacing-1-5) var(--spacing-2);
+  border: 1px solid var(--palette-divider);
+  border-radius: var(--shape-border-radius-sm);
+  background: var(--palette-background-paper);
+  color: var(--palette-text-primary);
+  font: inherit;
+  font-weight: var(--text-weight-strong);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.googleButton:hover {
+  background: var(--palette-action-hover);
+}
+
+.error {
+  color: var(--game-seat-4);
+  text-align: center;
+}
