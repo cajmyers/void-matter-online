@@ -29,9 +29,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh pr checks "${{ github.event.pull_request.number }}" \
-            --repo "${{ github.repository }}" \
-            --watch --fail-fast --interval 20
+          PR="${{ github.event.pull_request.number }}"
+          REPO="${{ github.repository }}"
+          # Do not use `gh pr checks --watch` here: it waits for every check on the PR,
+          # including this `release` job, which deadlocks until the workflow times out.
+          for _ in $(seq 1 60); do
+            BLOCKED=$(gh pr checks "$PR" --repo "$REPO" --json name,state \
+              --jq '[.[] | select(.name == "verify") | select(.state != "SUCCESS" and .state != "SKIPPED")] | length')
+            if [ "$BLOCKED" = "0" ]; then
+              echo "CI verify checks passed."
+              exit 0
+            fi
+            echo "Waiting for verify (${BLOCKED} not green yet)…"
+            sleep 20
+          done
+          echo "Timed out waiting for CI verify on PR #${PR}"
+          gh pr checks "$PR" --repo "$REPO"
+          exit 1
 
       - uses: actions/checkout@v4
         with:
