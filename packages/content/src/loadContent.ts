@@ -55,7 +55,8 @@ function parseArray<T>(schema: z.ZodType<T>, rows: unknown, label: string): read
     try {
       return schema.parse(row);
     } catch (error) {
-      throw new Error(`${label}[${index}]: ${error instanceof Error ? error.message : String(error)}`);
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(`${label}[${index}]: ${detail}`, { cause: error });
     }
   });
 }

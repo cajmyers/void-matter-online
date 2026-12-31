@@ -7,7 +7,6 @@ import {
 } from "./centralNexusPassSupply";
 import type { GameView } from "./gameView";
 import type { FleetShipView, ViewerFleetView } from "./fleetView";
-import type { RivalStripView } from "./rivalStripView";
 import { recordTableDecision } from "./recordTableDecision";
 import type { TablePromptView } from "./tablePromptView";
 export function nextSeatInOrder(seat: SeatNumber, seatCount: GameView["seatCount"]): SeatNumber {
@@ -264,7 +263,7 @@ export function confirmContinueNonViewerTurn(view: GameView): GameView {
       passResource: passResource ?? undefined,
     },
   });
-  let next = passOneSeat(view, seat, passResource);
+  const next = passOneSeat(view, seat, passResource);
   return advanceToNextSeatAfterPass(next);
 }
 

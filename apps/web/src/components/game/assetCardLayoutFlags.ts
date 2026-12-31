@@ -50,7 +50,6 @@ export function assetCardLayoutFlags(
     showCargoFooter ||
     showCrewFooter ||
     showHullFooter;
-  const showCompactSpecial = compact && !hasFooterContent;
   const showFooter = hasFooterContent || compact;
 
   return {

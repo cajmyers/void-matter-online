@@ -102,6 +102,11 @@ function vmTrackerSeats(
 /** Stage 1c play table at `#/`. Fixture-driven; no engine. */
 export default function TablePage() {
   const tableRegionRef = useRef<HTMLDivElement>(null);
+  const [tableOverlayHost, setTableOverlayHost] = useState<HTMLDivElement | null>(null);
+  const onTableRegionRef = useCallback((node: HTMLDivElement | null) => {
+    tableRegionRef.current = node;
+    setTableOverlayHost(node);
+  }, []);
   const hudRef = useRef<HTMLElement>(null);
   const path = useHashRoute();
   const [tableView, setTableView] = useState<GameView>(() => midGame4SeatView);
@@ -115,7 +120,6 @@ export default function TablePage() {
   const [closeMarketsSignal, setCloseMarketsSignal] = useState(0);
   const [closeFleetSignal, setCloseFleetSignal] = useState(0);
   const [openFleetPanelSignal, setOpenFleetPanelSignal] = useState(0);
-  const [closeRivalSignal, setCloseRivalSignal] = useState(0);
   const [openRivalSeat, setOpenRivalSeat] = useState<SeatNumber | null>(null);
   const [rivalOpenStamp, setRivalOpenStamp] = useState(0);
   const [actionPrompt, setActionPrompt] = useState<TablePromptView | null>(null);
@@ -124,35 +128,30 @@ export default function TablePage() {
   const promptSeq = useRef(0);
   const prevShowTurnControlsRef = useRef(false);
 
-  useEffect(() => {
-    if (closeRivalSignal === 0) return;
-    setOpenRivalSeat(null);
-  }, [closeRivalSignal]);
-
   const onRivalSeatPress = useCallback(
     (seat: SeatNumber) => {
       if (openRivalSeat === seat) {
         setOpenRivalSeat(null);
         return;
       }
+      const rival = view.rivals.find((row) => row.seat === seat);
       setCloseFleetSignal((signal) => signal + 1);
       setCloseMarketsSignal((signal) => signal + 1);
       setRivalOpenStamp((stamp) => stamp + 1);
       setOpenRivalSeat(seat);
+      const firstRivalShip = rival?.ships[0];
+      if (rival && firstRivalShip) {
+        const rivalShipIds = new Set(rival.ships.map((ship) => ship.instanceId));
+        const defaultShipId = firstRivalShip.instanceId;
+        setSelectedShipInstanceId((current) =>
+          current !== null && rivalShipIds.has(current) ? current : defaultShipId,
+        );
+      }
     },
-    [openRivalSeat],
+    [openRivalSeat, view.rivals],
   );
 
   const openRival = openRivalSeat !== null ? view.rivals.find((rival) => rival.seat === openRivalSeat) : undefined;
-
-  useEffect(() => {
-    if (!openRival) return;
-    const rivalIds = new Set(openRival.ships.map((ship) => ship.instanceId));
-    if (selectedShipInstanceId === null || !rivalIds.has(selectedShipInstanceId)) {
-      const first = openRival.ships[0];
-      if (first) setSelectedShipInstanceId(first.instanceId);
-    }
-  }, [openRival, selectedShipInstanceId]);
 
   const onInspectHex = useCallback((hex: MapHexView) => {
     setInspectorCard(null);
@@ -1068,19 +1067,19 @@ export default function TablePage() {
 
       <TableMarketsDock
         view={view}
-        overlayHostRef={tableRegionRef}
+        overlayHost={tableOverlayHost}
         onInspectCard={onInspectTableCard}
         onInspectDiscard={onInspectMarketDiscard}
         externalCloseSignal={closeMarketsSignal}
         onRequestClosePeer={() => {
           setCloseFleetSignal((signal) => signal + 1);
-          setCloseRivalSignal((signal) => signal + 1);
+          setOpenRivalSeat(null);
         }}
       />
 
       <div className={styles.playfield}>
         <div className={styles.playfieldRow}>
-          <div ref={tableRegionRef} className={styles.table}>
+          <div ref={onTableRegionRef} className={styles.table}>
           <SpaceBackdrop />
           <BoardViewport wheelRegionRef={tableRegionRef}>
             <GameBoard
@@ -1110,7 +1109,7 @@ export default function TablePage() {
           ) : null}
           <BotFleetOverlayLayer
             rival={openRival}
-            overlayHostRef={tableRegionRef}
+            overlayHost={tableOverlayHost}
             hudRef={hudRef}
             onInspectCard={onInspectTableCard}
             onClose={() => setOpenRivalSeat(null)}
@@ -1171,14 +1170,14 @@ export default function TablePage() {
           map={view.map}
           shipsOnMap={view.ships}
           selectedShipInstanceId={selectedShipInstanceId}
-          overlayHostRef={tableRegionRef}
+          overlayHost={tableOverlayHost}
           onActiveShip={onActiveShip}
           onInspectCard={onInspectTableCard}
           externalCloseSignal={closeFleetSignal}
           openPanelSignal={openFleetPanelSignal}
           onRequestClosePeer={() => {
             setCloseMarketsSignal((signal) => signal + 1);
-            setCloseRivalSignal((signal) => signal + 1);
+            setOpenRivalSeat(null);
           }}
           showTurnControls={showTurnControls}
           showBotTurnContinue={showBotTurnContinue}

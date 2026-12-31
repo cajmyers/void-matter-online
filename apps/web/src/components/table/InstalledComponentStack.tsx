@@ -75,13 +75,10 @@ export function InstalledComponentStack({
 
   const stackStyle = { "--stack-card-width": `${cardWidth}px` } as CSSProperties;
 
-  let layerIndex = 0;
-  const nextLayerStyle = () => {
-    const marginTop = layerIndex === 0 ? 0 : -stackTuckPx;
-    const zIndex = layerCount - layerIndex;
-    layerIndex += 1;
-    return { marginTop, zIndex };
-  };
+  const layerStyle = (layerIndex: number) => ({
+    marginTop: layerIndex === 0 ? 0 : -stackTuckPx,
+    zIndex: layerCount - layerIndex,
+  });
 
   return (
     <div
@@ -90,14 +87,14 @@ export function InstalledComponentStack({
       role="list"
       aria-label={`${installedComponentIds.length} components${crewCatalogueIds.length > 0 ? `, ${crewCatalogueIds.length} crew` : ""}`}
     >
-      {installedComponentIds.map((catalogueId) => {
+      {installedComponentIds.map((catalogueId, layerIndex) => {
         const card = cardsById[catalogueId];
         if (!card) {
           return null;
         }
         const { catalogueId: _id, ...cardProps } = card;
         const { peekHeight, hiddenOffset } = assetCardInstalledPeekHeights(cardProps, cardWidth);
-        const layout = nextLayerStyle();
+        const layout = layerStyle(layerIndex);
         return (
           <StackedPeekLayer
             key={`component-${catalogueId}`}
@@ -116,7 +113,7 @@ export function InstalledComponentStack({
           </StackedPeekLayer>
         );
       })}
-      {crewCatalogueIds.map((id) => {
+      {crewCatalogueIds.map((id, crewIndex) => {
         if (!crewById) {
           return null;
         }
@@ -125,7 +122,7 @@ export function InstalledComponentStack({
           return null;
         }
         const { peekHeight, hiddenOffset } = crewCardInstalledPeekHeights(crew, cardWidth);
-        const layout = nextLayerStyle();
+        const layout = layerStyle(installedComponentIds.length + crewIndex);
         const crewLabel = crew.name ?? crew.title;
         return (
           <StackedPeekLayer

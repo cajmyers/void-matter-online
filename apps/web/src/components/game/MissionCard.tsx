@@ -51,7 +51,7 @@ export function MissionCard({
   text,
   catalogueId,
   illustrationUrl: illustrationUrlProp,
-  voidMatter,
+  voidMatter: _voidMatter,
   readyToRedeem: readyToRedeemProp,
   complete = false,
   redeemed = false,

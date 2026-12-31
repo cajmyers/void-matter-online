@@ -181,7 +181,7 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
 
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
     return () => window.removeEventListener("wheel", onWheel, { capture: true });
-  }, [wheelRegionRef]);
+  }, [scheduleZoomRaster, wheelRegionRef]);
 
   const onPointerDown = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {

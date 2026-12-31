@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { sectorDeckSchema } from "./cards";
 import { enemyFactionIdSchema } from "./enemies";
 
 export const marketDeckCardEntrySchema = z.object({

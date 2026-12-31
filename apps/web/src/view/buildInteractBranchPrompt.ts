@@ -1,4 +1,3 @@
-import type { SectorArtDeck } from "../components/game/assetCardArt";
 import type { GameView } from "./gameView";
 import type { FleetShipView } from "./fleetView";
 import type { NexusInteractKind } from "./nexusInteractKind";

@@ -8,7 +8,7 @@ import styles from "./BotFleetOverlayLayer.module.css";
 
 export function BotFleetOverlayLayer({
   rival,
-  overlayHostRef,
+  overlayHost,
   hudRef,
   onInspectCard,
   onClose,
@@ -18,7 +18,7 @@ export function BotFleetOverlayLayer({
   onHoverShip,
 }: {
   readonly rival: RivalStripView | undefined;
-  readonly overlayHostRef: RefObject<HTMLElement | null>;
+  readonly overlayHost: HTMLElement | null;
   readonly hudRef: RefObject<HTMLElement | null>;
   readonly onInspectCard?: (target: TableCardInspectTarget) => void;
   readonly onClose: () => void;
@@ -29,7 +29,6 @@ export function BotFleetOverlayLayer({
   readonly onHoverShip?: (instanceId: string | null) => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const overlayHost = overlayHostRef.current;
   const open = rival !== undefined;
 
   useEffect(() => {

@@ -1,6 +1,5 @@
 import {
   canLeaveThroughEdgeOntoFaceDown,
-  isFullGateOnEdge,
   neighbourAcross,
 } from "../components/hex/gateConnection";
 import { axialKey } from "../components/hex/hexGeometry";

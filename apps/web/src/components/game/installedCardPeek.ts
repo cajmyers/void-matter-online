@@ -158,7 +158,7 @@ export function crewCardInstalledPeekHeights(
   const compact = width < 140;
   const hasTraitText = props.text.trim().length > 0;
   const compactTeaser = compact && hasTraitText;
-  const { textBlockHeight, footerReserveHeight } = crewCardRegionHeights(width, {
+  const { footerReserveHeight } = crewCardRegionHeights(width, {
     hasTextBlock: hasTraitText,
     compactTeaser,
   });
