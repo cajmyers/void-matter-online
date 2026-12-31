@@ -1,0 +1,30 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  font-size: var(--typography-caption-size);
+}
+
+.label {
+  color: var(--palette-text-secondary);
+  font-weight: var(--text-weight-strong);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.select {
+  max-width: 11rem;
+  padding: var(--spacing-0-5) var(--spacing-1);
+  border: 1px solid var(--palette-divider);
+  border-radius: var(--shape-border-radius-sm);
+  background: var(--palette-background-paper);
+  color: var(--palette-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

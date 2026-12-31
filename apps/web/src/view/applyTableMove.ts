@@ -40,10 +40,6 @@ function updateMapHex(view: GameView, q: number, r: number, tile: MapTileView, g
   };
 }
 
-function rotationOptionLabel(steps: number): string {
-  return steps === 0 ? "As printed" : `Rotate ${steps} step${steps === 1 ? "" : "s"}`;
-}
-
 export interface ConfirmMoveResult {
   readonly view: GameView;
   readonly nextPrompt: TablePromptView | null;
@@ -197,5 +193,8 @@ export function orientTilePromptHeadline(tile: MapTileView): string {
 export function orientRotationOptions(
   rotationSteps: readonly number[],
 ): readonly { readonly steps: number; readonly label: string }[] {
-  return rotationSteps.map((steps) => ({ steps, label: rotationOptionLabel(steps) }));
+  return rotationSteps.map((steps, index) => ({
+    steps,
+    label: `Option ${index + 1}`,
+  }));
 }
