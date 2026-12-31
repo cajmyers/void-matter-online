@@ -8,10 +8,8 @@ describe("wave B table scenarios", () => {
     const central = blockadeView.ships.filter((ship) => ship.q === 0 && ship.r === 0);
     expect(central).toHaveLength(2);
     expect(central.every((ship) => ship.pinned)).toBe(true);
-    expect(blockadeView.pending?.kind).toBe("chooseInteractKind");
-    if (blockadeView.pending?.kind === "chooseInteractKind") {
-      expect(blockadeView.pending.interactBlocked).toBe("opposingShips");
-    }
+    expect(blockadeView.pending).toBeUndefined();
+    expect(blockadeView.viewerFleet.ships[0]?.pinned).toBe(true);
   });
 
   it("tileOrientation exposes a pending orientTile prompt on a revealed entry", () => {

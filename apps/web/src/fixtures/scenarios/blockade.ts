@@ -58,11 +58,4 @@ export const blockadeView: GameView = {
       ],
     };
   }),
-  pending: {
-    kind: "chooseInteractKind",
-    promptId: "blockade-interact-blocked",
-    shipInstanceId: viewerShipId,
-    shipName: "Corvette",
-    interactBlocked: "opposingShips",
-  },
 };
