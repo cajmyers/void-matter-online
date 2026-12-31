@@ -8,6 +8,7 @@ export const appNavLinks: readonly NavLink[] = [
   { path: "/dev/style", label: "Style" },
   { path: "/dev/gallery", label: "Gallery" },
   { path: "/dev/tiles", label: "Tiles" },
+  { path: "/dev/board-layouts", label: "Boards" },
   { path: "/dev/s1-cards", label: "S1" },
   { path: "/dev/s2-cards", label: "S2" },
   { path: "/dev/s3-cards", label: "S3" },

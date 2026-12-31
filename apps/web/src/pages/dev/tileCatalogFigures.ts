@@ -30,7 +30,6 @@ export function buildAnomalyFigure(tile: AnomalyFixture): FigureTile {
     body: {
       kind: "anomaly",
       title: tile.name,
-      bonus: tile.bonus,
       anomalyAbility: tile.ability,
       ...artProp(anomalyDetailArt(tile.name)),
     },

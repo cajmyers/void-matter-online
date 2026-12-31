@@ -1,7 +1,7 @@
 import type { ResourceId, SeatNumber } from "../components/game/resources";
 import type { ResourceAmount } from "@void-matter/content";
 import { anomalyFixtures } from "../fixtures/tiles";
-import { centralNexusPassSupply } from "./centralNexusPassSupply";
+import { passSupplyAsResourceAmounts } from "./centralNexusPassSupply";
 import type { GameView } from "./gameView";
 import type { MapHexView, ShipOnMapView } from "./mapView";
 
@@ -87,7 +87,7 @@ function interactListFact(actions: readonly string[]): HexInspectorFact {
 /** Labels and values for the map hex inspector (`implementation-plan.md` §5.3). */
 export function hexInspectorFacts(
   hex: MapHexView,
-  view: Pick<GameView, "map" | "ships" | "seats" | "seatCount">,
+  view: Pick<GameView, "map" | "ships" | "seats" | "seatCount" | "centralNexusPassSupply">,
 ): readonly HexInspectorFact[] {
   const facts: HexInspectorFact[] = [];
 
@@ -117,7 +117,11 @@ export function hexInspectorFacts(
     case "nexusCentral":
       facts.push({
         label: "Pass supply",
-        value: { kind: "resources", amounts: centralNexusPassSupply, display: "icons" },
+        value: {
+          kind: "resources",
+          amounts: passSupplyAsResourceAmounts(view.centralNexusPassSupply),
+          display: "icons",
+        },
       });
       facts.push(textFact("Upgrade markets", formatAllSectorUpgradeMarkets()));
       facts.push(interactListFact(centralNexusInteractActions));

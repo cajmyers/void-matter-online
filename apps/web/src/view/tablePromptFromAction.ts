@@ -15,7 +15,12 @@ export function tablePromptForAction(
     case "interact":
       return null;
     case "tactical":
-      return { kind: "chooseTacticalKind", promptId, shipName };
+      return {
+        kind: "chooseTacticalKind",
+        promptId,
+        shipInstanceId: "fixture-ship",
+        shipName,
+      };
     default:
       return null;
   }

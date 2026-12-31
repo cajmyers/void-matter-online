@@ -59,20 +59,15 @@ export function hexTileMarketLayout(hexSize: number): HexTileMarketLayout {
   };
 }
 
-export type HexTileMarketLockSide = "above" | "below";
-
 function pillVerticalBounds(layout: HexTileMarketLayout) {
   const { cube, pillPadY, pillHeight } = layout;
   const pillTop = -cube / 2 - pillPadY;
   return { pillTop, pillBottom: pillTop + pillHeight };
 }
 
-/** Centre y for lock cubes stacked above or below a market pill (row-local coordinates). */
-export function hexTileMarketLockStackY(layout: HexTileMarketLayout, side: HexTileMarketLockSide): number {
-  const { cube, lockGap } = layout;
-  const { pillTop, pillBottom } = pillVerticalBounds(layout);
-  if (side === "below") return pillBottom + lockGap + cube / 2;
-  return pillTop - lockGap - cube / 2;
+/** Centre y for damage cubes inside a market pill (row-local coordinates). */
+export function hexTileMarketLockCenterY(): number {
+  return 0;
 }
 
 /** Inset from the hex circumradius when pinning market pills to the top and bottom. */
@@ -87,25 +82,25 @@ function hexTileMarketRowInsetTotal(hexSize: number): number {
   return hexTileMarketRowInset + (hexSize >= hexTileSizeDetail ? hexTileMarketRowInsetDetailExtra : 0);
 }
 
-/** Centre y for the supply row: pill sits just inside the top of the hex. */
-export function hexTileMarketSupplyY(hexSize: number): number {
+/** Centre y for the demand row: pill sits just inside the top of the hex. */
+export function hexTileMarketDemandY(hexSize: number): number {
   const { pillHeight } = hexTileMarketLayout(hexSize);
   const rim = hexSize * hexTileMarketRimInset;
   return -rim + pillHeight / 2 + hexTileMarketEdgePad + hexTileMarketRowInsetTotal(hexSize);
 }
 
-/** Centre y for the demand row: pill sits just inside the bottom of the hex. */
-export function hexTileMarketDemandY(hexSize: number): number {
+/** Centre y for the supply row: pill sits just inside the bottom of the hex. */
+export function hexTileMarketSupplyY(hexSize: number): number {
   const { pillHeight } = hexTileMarketLayout(hexSize);
   const rim = hexSize * hexTileMarketRimInset;
   return rim - pillHeight / 2 - hexTileMarketEdgePad - hexTileMarketRowInsetTotal(hexSize);
 }
 
-/** Extra inset below the demand row for the Anomaly Interact / passive marker (toward the hex bottom). */
+/** Extra inset below the supply row for the Anomaly Interact / passive marker (toward the hex bottom). */
 export const hexTileAnomalyAbilityExtraInset = 6;
 
 /** Centre y for the Anomaly ability marker at the bottom of the hex. */
 export function hexTileAnomalyAbilityY(hexSize: number): number {
   const scale = hexSize >= hexTileSizeDetail ? hexTileMarketPillScaleDetail : 1;
-  return hexTileMarketDemandY(hexSize) + Math.round(hexTileAnomalyAbilityExtraInset * scale);
+  return hexTileMarketSupplyY(hexSize) + Math.round(hexTileAnomalyAbilityExtraInset * scale);
 }

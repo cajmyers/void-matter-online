@@ -27,7 +27,7 @@ export const planetTileSchema = z.object({
   name: z.string().min(1),
   group: planetGroupSchema,
   pattern: planetGatePatternSchema,
-  supply: z.array(resourceAmountSchema).min(1),
-  demand: z.array(resourceAmountSchema).min(1),
+  supply: z.array(resourceIdSchema).min(1),
+  demand: z.array(resourceIdSchema).min(1),
 });
 export type PlanetTile = z.infer<typeof planetTileSchema>;

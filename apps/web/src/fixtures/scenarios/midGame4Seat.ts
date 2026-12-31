@@ -19,7 +19,12 @@ export const midGame4SeatTileByCoord: Readonly<Record<string, MapTileView>> = {
   [axialKey(1, 2)]: { kind: "nexusRim", seat: 4 },
   [axialKey(-1, 0)]: { kind: "planet", planetName: "Aethel-9" },
   [axialKey(1, 0)]: { kind: "planet", planetName: "Vulkan's Forge", lockedDemand: 1 },
-  [axialKey(0, -1)]: { kind: "planet", planetName: "Kraken's Breath", lockedSupply: 2 },
+  [axialKey(0, -1)]: {
+    kind: "planet",
+    planetName: "Kraken's Breath",
+    lockedSupply: 2,
+    lockedDemand: 2,
+  },
   [axialKey(0, 1)]: { kind: "planet", planetName: "Stallos Prime" },
   [axialKey(-2, 0)]: { kind: "planet", planetName: "Solaria Prime" },
   [axialKey(2, 0)]: { kind: "planet", planetName: "Gorgon Prime" },
@@ -108,4 +113,6 @@ export const midGame4SeatView: GameView = {
   viewerFleet: midGame4SeatViewerFleet,
   viewerMat: midGame4SeatViewerMat,
   rivals: midGame4SeatRivals,
+  /** Bot B already passed this Action phase and took TC. */
+  centralNexusPassSupply: { tc: 0, h3: 1, pc: 1, qp: 1 },
 };

@@ -21,6 +21,7 @@ export function buildFleetDockTabs(
   onHighlightShip?: (instanceId: string) => void,
   highlightedShipInstanceId?: string,
   onHoverShip?: (instanceId: string | null) => void,
+  viewerActionsInactive = false,
 ): readonly ZoneTabDockTab[] {
   const seat = fleet.seat;
   return fleet.ships.map((ship) => {
@@ -33,7 +34,14 @@ export function buildFleetDockTabs(
     rim: shipRim,
     tabDetail: <FleetShipTabDetail stats={stats} />,
     tabAside: (
-      <FleetShipTabActions ship={ship} crewById={crewById} map={map} shipsOnMap={shipsOnMap} ownerSeat={seat} />
+      <FleetShipTabActions
+        ship={ship}
+        crewById={crewById}
+        map={map}
+        shipsOnMap={shipsOnMap}
+        ownerSeat={seat}
+        viewerActionsInactive={viewerActionsInactive}
+      />
     ),
     panel: (
       <FleetShipInfoBox

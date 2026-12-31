@@ -1,4 +1,10 @@
-import { memo, useMemo, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import {
+  memo,
+  useMemo,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { axialKey, axialToPixel } from "../hex/hexGeometry";
 import { HexGates, HexTileBody, ShipBadge } from "../hex/HexTile";
 import figureStyles from "../hex/HexTileFigure.module.css";
@@ -19,7 +25,8 @@ export interface GameBoardProps {
   readonly selectedShipInstanceId?: string | null;
   readonly viewerSeat?: SeatNumber;
   readonly onShipHover?: (instanceId: string | null) => void;
-  readonly onShipSelect?: (instanceId: string) => void;
+  /** Left or right click on a player/bot ship badge (not enemy faction tokens). */
+  readonly onShipPress?: (instanceId: string, seat: SeatNumber) => void;
   readonly selectableShipInstanceIds?: ReadonlySet<string> | null;
   readonly onInspectHex?: (hex: MapHexView, event: ReactMouseEvent<SVGGElement>) => void;
   readonly moveDestinationKeys?: ReadonlySet<string>;
@@ -37,7 +44,7 @@ function GameBoardInner({
   selectedShipInstanceId,
   viewerSeat,
   onShipHover,
-  onShipSelect,
+  onShipPress,
   selectableShipInstanceIds,
   onInspectHex,
   moveDestinationKeys,
@@ -165,10 +172,8 @@ function GameBoardInner({
       {shipsOnBoard.map((ship) => {
         const centre = axialToPixel(ship.q, ship.r, hexSize);
         const lanePx = shipLanePixelOffset(ship.laneUnit, hexSize);
-        const viewerShip =
-          viewerSeat !== undefined &&
-          ship.seat === viewerSeat &&
-          ship.instanceId !== undefined;
+        const viewerShip = viewerSeat !== undefined && ship.seat === viewerSeat;
+        const fleetShip = Boolean(ship.instanceId && !ship.enemyFactionId);
         const selectable =
           !viewerShip ||
           !ship.instanceId ||
@@ -176,8 +181,24 @@ function GameBoardInner({
           selectableShipInstanceIds === null ||
           selectableShipInstanceIds.has(ship.instanceId);
         const interactive = Boolean(
-          ship.instanceId && (onShipHover || (viewerShip && onShipSelect && selectable)),
+          fleetShip && (onShipHover || (onShipPress && (viewerShip ? selectable : true))),
         );
+        const openShipDetails = (event: ReactMouseEvent<SVGGElement>) => {
+          if (!ship.instanceId || !onShipPress) {
+            return;
+          }
+          if (viewerShip && !selectable) {
+            return;
+          }
+          event.stopPropagation();
+          onShipPress(ship.instanceId, ship.seat);
+        };
+        const onShipPointerDown = (event: ReactPointerEvent<SVGGElement>) => {
+          if (event.button !== 0) {
+            return;
+          }
+          event.stopPropagation();
+        };
         return (
           <ShipBadge
             key={`${ship.instanceId ?? ship.seat}-${ship.q},${ship.r}-${ship.laneUnit}`}
@@ -204,11 +225,14 @@ function GameBoardInner({
               ship.instanceId && onShipHover ? () => onShipHover(ship.instanceId!) : undefined
             }
             onPointerLeave={onShipHover ? () => onShipHover(null) : undefined}
-            onPointerUp={
-              viewerShip && ship.instanceId && onShipSelect
+            onPointerDown={onShipPress && fleetShip ? onShipPointerDown : undefined}
+            onClick={onShipPress && fleetShip ? openShipDetails : undefined}
+            onContextMenu={
+              onShipPress && fleetShip
                 ? (event) => {
+                    event.preventDefault();
                     event.stopPropagation();
-                    onShipSelect(ship.instanceId!);
+                    openShipDetails(event);
                   }
                 : undefined
             }

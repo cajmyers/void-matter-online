@@ -50,7 +50,7 @@
   {
     "id": "market-saturation",
     "title": "Market Saturation",
-    "text": "In one Trade action, take a planet's printed maximum supply or satisfy its printed maximum demand, after taking this mission.",
+    "text": "In one Trade action, fill every empty cargo hold from a planet's supply or deliver every matching resource from your cargo to satisfy demand, after taking this mission.",
     "voidMatter": 1
   },
   {

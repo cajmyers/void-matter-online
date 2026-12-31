@@ -10,7 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import type { ZoneTabDockTab } from "../game/ZoneTabDock";
 import { galleryCrewCardsById } from "../../fixtures/zoneFixtures";
-import type { ActionTokenKind } from "../game/resources";
+import type { ActionTokenKind, ResourceId } from "../game/resources";
 import type { ViewerFleetView } from "../../view/fleetView";
 import type { MapHexView, ShipOnMapView } from "../../view/mapView";
 import type { TableCardInspectTarget } from "../../view/marketCardInspect";
@@ -28,10 +28,17 @@ export function TableFleetDock({
   onInspectCard,
   onRequestClosePeer,
   externalCloseSignal,
+  openPanelSignal,
   showTurnControls = false,
-  undoLocked,
+  showBotTurnContinue = false,
+  botTurnContinueLabel = "Rival",
   onPass,
+  passPickResources = [],
+  passControlsFixtureBot = false,
   onUndo,
+  undoDisabled = false,
+  hasUndo = false,
+  viewerActionsInactive = false,
   onActionTokenPress,
   onGeneralActionPress,
   onHoverShip,
@@ -51,12 +58,24 @@ export function TableFleetDock({
   readonly onInspectCard?: (target: TableCardInspectTarget) => void;
   /** Markets dock bumps this when a market tab opens so the fleet overlay closes. */
   readonly externalCloseSignal?: number;
+  /** Map or fleet rail: open the floating ship details panel for `selectedShipInstanceId`. */
+  readonly openPanelSignal?: number;
   readonly onRequestClosePeer?: () => void;
   readonly showTurnControls?: boolean;
-  readonly undoLocked?: boolean;
+  readonly showBotTurnContinue?: boolean;
+  readonly botTurnContinueLabel?: string;
   readonly onPass?: () => void;
+  readonly passPickResources?: readonly ResourceId[];
+  readonly passControlsFixtureBot?: boolean;
   readonly onUndo?: () => void;
-  readonly onActionTokenPress?: (kind: ActionTokenKind, shipInstanceId: string) => void;
+  readonly undoDisabled?: boolean;
+  readonly hasUndo?: boolean;
+  readonly viewerActionsInactive?: boolean;
+  readonly onActionTokenPress?: (
+    kind: ActionTokenKind,
+    shipInstanceId: string,
+    officerCrewCatalogueId?: string,
+  ) => void;
   readonly onGeneralActionPress?: (kind: ActionTokenKind) => void;
   readonly onHoverShip?: (instanceId: string | null) => void;
   readonly tradeDisabled?: boolean;
@@ -79,8 +98,19 @@ export function TableFleetDock({
         onActiveShip,
         selectedShipInstanceId ?? activeTabId,
         onHoverShip,
+        viewerActionsInactive,
       ),
-    [activeTabId, fleet, map, onActiveShip, onHoverShip, onInspectCard, selectedShipInstanceId, shipsOnMap],
+    [
+      activeTabId,
+      fleet,
+      map,
+      onActiveShip,
+      onHoverShip,
+      onInspectCard,
+      selectedShipInstanceId,
+      shipsOnMap,
+      viewerActionsInactive,
+    ],
   );
 
   useEffect(() => {
@@ -120,11 +150,12 @@ export function TableFleetDock({
       event.stopPropagation();
       const kind = button.dataset.fleetActionToken as ActionTokenKind | undefined;
       const shipId = button.dataset.fleetActionShip;
+      const officerCrewCatalogueId = button.dataset.fleetActionCrew;
       if (!kind) {
         return;
       }
       if (shipId) {
-        onActionTokenPress(kind, shipId);
+        onActionTokenPress(kind, shipId, officerCrewCatalogueId);
         return;
       }
       onGeneralActionPress?.(kind);
@@ -133,6 +164,7 @@ export function TableFleetDock({
   );
   const panelRef = useRef<HTMLDivElement>(null);
   const ignoreCloseUntil = useRef(0);
+  const lastOpenPanelSignal = useRef(0);
 
   const closeFleet = useCallback(() => setFleetOpen(false), []);
 
@@ -161,6 +193,23 @@ export function TableFleetDock({
     closeFleet();
   }, [closeFleet, externalCloseSignal]);
 
+  useEffect(() => {
+    if (openPanelSignal === undefined || openPanelSignal === 0) {
+      return;
+    }
+    if (openPanelSignal === lastOpenPanelSignal.current) {
+      return;
+    }
+    lastOpenPanelSignal.current = openPanelSignal;
+    if (!selectedShipInstanceId) {
+      return;
+    }
+    onRequestClosePeer?.();
+    ignoreCloseUntil.current = performance.now() + 250;
+    setActiveTabId(selectedShipInstanceId);
+    setFleetOpen(true);
+  }, [onRequestClosePeer, openPanelSignal, selectedShipInstanceId]);
+
   const active = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
   const overlayHost = overlayHostRef.current;
 
@@ -186,6 +235,7 @@ export function TableFleetDock({
       if (!(target instanceof Node)) return;
       const panel = panelRef.current;
       if (panel?.contains(target)) return;
+      if (target instanceof Element && target.closest(`.${styles.overlayBackdrop}`)) return;
       if (barRef.current?.contains(target)) return;
       if (target instanceof Element) {
         if (
@@ -226,18 +276,31 @@ export function TableFleetDock({
               tradeDisabled={tradeDisabled}
               interactDisabled={interactDisabled}
               tacticalDisabled={tacticalDisabled}
+              viewerActionsInactive={viewerActionsInactive}
               onGeneralActionPress={onGeneralActionPress}
             />
           }
           turnControls={
-            showTurnControls ? (
-              <FleetTurnControls fleet={fleet} undoLocked={undoLocked} onPass={onPass} onUndo={onUndo} />
+            showTurnControls || showBotTurnContinue ? (
+              <FleetTurnControls
+                fleet={fleet}
+                passPickResources={passPickResources}
+                fixtureBotPass={passControlsFixtureBot}
+                fixtureBotSeatLabel={botTurnContinueLabel}
+                undoDisabled={undoDisabled}
+                hasUndo={hasUndo}
+                onPass={onPass}
+                onUndo={onUndo}
+              />
             ) : undefined
           }
         />
       </div>
       {fleetOpen && active && overlayHost
-        ? createPortal(<FleetPanelOverlay tab={active} panelRef={panelRef} />, overlayHost)
+        ? createPortal(
+            <FleetPanelOverlay tab={active} panelRef={panelRef} onDismiss={closeFleet} />,
+            overlayHost,
+          )
         : null}
     </section>
   );
@@ -246,12 +309,20 @@ export function TableFleetDock({
 function FleetPanelOverlay({
   tab,
   panelRef,
+  onDismiss,
 }: {
   readonly tab: ZoneTabDockTab;
   readonly panelRef: RefObject<HTMLDivElement | null>;
+  readonly onDismiss: () => void;
 }) {
   return (
     <div className={styles.overlayRoot} aria-hidden={false}>
+      <button
+        type="button"
+        className={styles.overlayBackdrop}
+        aria-label="Close ship details"
+        onClick={onDismiss}
+      />
       <div
         ref={panelRef}
         className={styles.floatingPanel}

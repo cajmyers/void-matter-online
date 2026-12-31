@@ -5,20 +5,11 @@
     "group": "High metal",
     "pattern": "cl",
     "supply": [
-      {
-        "resource": "tc",
-        "amount": 4
-      }
+      "tc"
     ],
     "demand": [
-      {
-        "resource": "h3",
-        "amount": 3
-      },
-      {
-        "resource": "qp",
-        "amount": 2
-      }
+      "h3",
+      "qp"
     ]
   },
   {
@@ -27,24 +18,12 @@
     "group": "High metal",
     "pattern": "y",
     "supply": [
-      {
-        "resource": "tc",
-        "amount": 4
-      },
-      {
-        "resource": "h3",
-        "amount": 2
-      }
+      "tc",
+      "h3"
     ],
     "demand": [
-      {
-        "resource": "pc",
-        "amount": 2
-      },
-      {
-        "resource": "qp",
-        "amount": 3
-      }
+      "pc",
+      "qp"
     ]
   },
   {
@@ -53,20 +32,11 @@
     "group": "High metal",
     "pattern": "ar",
     "supply": [
-      {
-        "resource": "tc",
-        "amount": 5
-      }
+      "tc"
     ],
     "demand": [
-      {
-        "resource": "h3",
-        "amount": 3
-      },
-      {
-        "resource": "pc",
-        "amount": 2
-      }
+      "h3",
+      "pc"
     ]
   },
   {
@@ -75,16 +45,10 @@
     "group": "High metal",
     "pattern": "al",
     "supply": [
-      {
-        "resource": "tc",
-        "amount": 4
-      }
+      "tc"
     ],
     "demand": [
-      {
-        "resource": "qp",
-        "amount": 4
-      }
+      "qp"
     ]
   },
   {
@@ -93,20 +57,11 @@
     "group": "High metal",
     "pattern": "cl",
     "supply": [
-      {
-        "resource": "tc",
-        "amount": 4
-      },
-      {
-        "resource": "pc",
-        "amount": 2
-      }
+      "tc",
+      "pc"
     ],
     "demand": [
-      {
-        "resource": "h3",
-        "amount": 4
-      }
+      "h3"
     ]
   },
   {
@@ -115,20 +70,11 @@
     "group": "High fuel",
     "pattern": "ar",
     "supply": [
-      {
-        "resource": "h3",
-        "amount": 4
-      }
+      "h3"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 4
-      },
-      {
-        "resource": "qp",
-        "amount": 2
-      }
+      "tc",
+      "qp"
     ]
   },
   {
@@ -137,20 +83,11 @@
     "group": "High fuel",
     "pattern": "al",
     "supply": [
-      {
-        "resource": "h3",
-        "amount": 5
-      }
+      "h3"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 3
-      },
-      {
-        "resource": "pc",
-        "amount": 2
-      }
+      "tc",
+      "pc"
     ]
   },
   {
@@ -159,20 +96,11 @@
     "group": "High fuel",
     "pattern": "cl",
     "supply": [
-      {
-        "resource": "h3",
-        "amount": 4
-      },
-      {
-        "resource": "tc",
-        "amount": 2
-      }
+      "h3",
+      "tc"
     ],
     "demand": [
-      {
-        "resource": "qp",
-        "amount": 4
-      }
+      "qp"
     ]
   },
   {
@@ -181,20 +109,11 @@
     "group": "High fuel",
     "pattern": "y",
     "supply": [
-      {
-        "resource": "h3",
-        "amount": 4
-      }
+      "h3"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 2
-      },
-      {
-        "resource": "pc",
-        "amount": 3
-      }
+      "tc",
+      "pc"
     ]
   },
   {
@@ -203,20 +122,11 @@
     "group": "High fuel",
     "pattern": "ar",
     "supply": [
-      {
-        "resource": "h3",
-        "amount": 4
-      },
-      {
-        "resource": "pc",
-        "amount": 2
-      }
+      "h3",
+      "pc"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 4
-      }
+      "tc"
     ]
   },
   {
@@ -225,24 +135,12 @@
     "group": "High component",
     "pattern": "al",
     "supply": [
-      {
-        "resource": "pc",
-        "amount": 4
-      },
-      {
-        "resource": "tc",
-        "amount": 2
-      }
+      "pc",
+      "tc"
     ],
     "demand": [
-      {
-        "resource": "h3",
-        "amount": 4
-      },
-      {
-        "resource": "qp",
-        "amount": 2
-      }
+      "h3",
+      "qp"
     ]
   },
   {
@@ -251,20 +149,11 @@
     "group": "High component",
     "pattern": "cl",
     "supply": [
-      {
-        "resource": "pc",
-        "amount": 4
-      }
+      "pc"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 4
-      },
-      {
-        "resource": "h3",
-        "amount": 2
-      }
+      "tc",
+      "h3"
     ]
   },
   {
@@ -273,20 +162,11 @@
     "group": "High component",
     "pattern": "ar",
     "supply": [
-      {
-        "resource": "pc",
-        "amount": 5
-      },
-      {
-        "resource": "tc",
-        "amount": 2
-      }
+      "pc",
+      "tc"
     ],
     "demand": [
-      {
-        "resource": "h3",
-        "amount": 4
-      }
+      "h3"
     ]
   },
   {
@@ -295,20 +175,11 @@
     "group": "High component",
     "pattern": "al",
     "supply": [
-      {
-        "resource": "pc",
-        "amount": 5
-      }
+      "pc"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 4
-      },
-      {
-        "resource": "qp",
-        "amount": 3
-      }
+      "tc",
+      "qp"
     ]
   },
   {
@@ -317,20 +188,11 @@
     "group": "High component",
     "pattern": "cl",
     "supply": [
-      {
-        "resource": "pc",
-        "amount": 4
-      },
-      {
-        "resource": "h3",
-        "amount": 2
-      }
+      "pc",
+      "h3"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 4
-      }
+      "tc"
     ]
   },
   {
@@ -339,20 +201,11 @@
     "group": "High tech",
     "pattern": "ar",
     "supply": [
-      {
-        "resource": "qp",
-        "amount": 4
-      }
+      "qp"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 2
-      },
-      {
-        "resource": "h3",
-        "amount": 4
-      }
+      "tc",
+      "h3"
     ]
   },
   {
@@ -361,20 +214,11 @@
     "group": "High tech",
     "pattern": "al",
     "supply": [
-      {
-        "resource": "qp",
-        "amount": 4
-      },
-      {
-        "resource": "pc",
-        "amount": 2
-      }
+      "qp",
+      "pc"
     ],
     "demand": [
-      {
-        "resource": "h3",
-        "amount": 4
-      }
+      "h3"
     ]
   },
   {
@@ -383,16 +227,10 @@
     "group": "High tech",
     "pattern": "cl",
     "supply": [
-      {
-        "resource": "qp",
-        "amount": 5
-      }
+      "qp"
     ],
     "demand": [
-      {
-        "resource": "pc",
-        "amount": 4
-      }
+      "pc"
     ]
   },
   {
@@ -401,20 +239,11 @@
     "group": "High tech",
     "pattern": "ar",
     "supply": [
-      {
-        "resource": "qp",
-        "amount": 4
-      },
-      {
-        "resource": "h3",
-        "amount": 2
-      }
+      "qp",
+      "h3"
     ],
     "demand": [
-      {
-        "resource": "tc",
-        "amount": 4
-      }
+      "tc"
     ]
   },
   {
@@ -423,16 +252,10 @@
     "group": "High tech",
     "pattern": "al",
     "supply": [
-      {
-        "resource": "qp",
-        "amount": 4
-      }
+      "qp"
     ],
     "demand": [
-      {
-        "resource": "h3",
-        "amount": 4
-      }
+      "h3"
     ]
   }
 ]

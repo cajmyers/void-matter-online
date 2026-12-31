@@ -14,8 +14,6 @@ import { hexTileSizeGalleryBoard } from "../../../components/hex/hexTileSizes";
 import { anomalyDetailArt } from "../../../components/hex/anomalyTileArt";
 import { planetDetailArt } from "../../../components/hex/planetTileArt";
 import { anomalyFixtures, planetFixtures } from "../../../fixtures/tiles";
-import { centralNexusPassSupply } from "../../../view/centralNexusPassSupply";
-
 // A hand-made 2-seat board (MAP-1: 19 hexes, rows 3, 4, 5, 4, 3; N1 and N2 at opposite corners).
 // Tile data is structural seed data from technical-proposal.md appendices B and C.
 // It is a look-and-feel specimen, not game data: every other hex is face-down.
@@ -40,7 +38,7 @@ function planetBody(name: string, extra: { lockedSupply?: number; lockedDemand?:
   };
 }
 
-/** An Anomaly from the fixtures (real name and discovery bonus), with its art when the file exists. */
+/** An Anomaly from the fixtures (real name, ability marker), with its art when the file exists. */
 function anomalyBody(name: string, title: string = name): SpecimenBody {
   const tile = anomalyFixtures.find((candidate) => candidate.name === name);
   if (!tile) throw new Error(`Unknown anomaly fixture: ${name}`);
@@ -48,7 +46,6 @@ function anomalyBody(name: string, title: string = name): SpecimenBody {
   return {
     kind: "anomaly",
     title,
-    bonus: tile.bonus,
     anomalyAbility: tile.ability,
     ...(detailArt ? { detailArt } : {}),
   };
@@ -71,7 +68,7 @@ function rimGates(q: number, r: number): readonly EdgeName[] {
 
 const tiles: Readonly<Record<string, SpecimenTile>> = {
   [axialKey(0, 0)]: {
-    body: { kind: "nexusCentral", title: "Central Nexus", passSupply: centralNexusPassSupply },
+    body: { kind: "nexusCentral", title: "Central Nexus" },
     gates: edgeOrder,
   },
   [axialKey(0, -2)]: { body: { kind: "nexusRim", title: "Outer Rim Nexus, seat 1 start", seat: 1 }, gates: rimGates(0, -2) },

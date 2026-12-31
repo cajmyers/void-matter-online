@@ -14,11 +14,6 @@ export type TradeBlockedReason =
   | "noCargoSpace"
   | "nothingToTrade";
 
-export interface TradeResourceCap {
-  readonly resource: ResourceId;
-  readonly maxPerAction: number;
-}
-
 export interface TradePlanetContext {
   readonly planetName: string;
   readonly q: number;
@@ -26,8 +21,11 @@ export interface TradePlanetContext {
   readonly hexKey: string;
   readonly supplyLocked: boolean;
   readonly demandLocked: boolean;
-  readonly supply: readonly TradeResourceCap[];
-  readonly demand: readonly TradeResourceCap[];
+  readonly supply: readonly ResourceId[];
+  readonly demand: readonly ResourceId[];
+  readonly cargoCapacity: number;
+  /** One entry per hold; `undefined` = empty slot (`LOT-5`). */
+  readonly cargoSlots: readonly (ResourceId | undefined)[];
   readonly cargoFree: number;
   readonly cargoCounts: Readonly<Partial<Record<ResourceId, number>>>;
   readonly canHarvest: boolean;
@@ -85,20 +83,20 @@ export function tradeLegalityForShip(
   const demandLocked = (atPlanet.tile.lockedDemand ?? 0) > 0;
   const cargoFree = Math.max(0, stats.cargo - stats.cargoAssigned);
   const counts = cargoCounts(ship.cargoResourceIds);
-  const supply: TradeResourceCap[] = catalogue.supply.map((row) => ({
-    resource: row.resource,
-    maxPerAction: row.amount,
-  }));
-  const demand: TradeResourceCap[] = catalogue.demand.map((row) => ({
-    resource: row.resource,
-    maxPerAction: row.amount,
-  }));
+  const supply = catalogue.supply;
+  const demand = catalogue.demand;
 
   const canDeliver =
     !demandLocked &&
-    demand.some((row) => (counts[row.resource] ?? 0) > 0);
+    demand.some((resource) => (counts[resource] ?? 0) > 0);
   /** Supply may be harvested in the same action after deliveries free hold slots. */
   const canHarvest = !supplyLocked && supply.length > 0 && (cargoFree > 0 || canDeliver);
+
+  const cargoCapacity = stats.cargo;
+  const cargoSlots = Array.from(
+    { length: cargoCapacity },
+    (_, index) => ship.cargoResourceIds?.[index],
+  );
 
   const context: TradePlanetContext = {
     planetName: atPlanet.tile.planetName,
@@ -109,6 +107,8 @@ export function tradeLegalityForShip(
     demandLocked,
     supply,
     demand,
+    cargoCapacity,
+    cargoSlots,
     cargoFree,
     cargoCounts: counts,
     canHarvest,
@@ -136,15 +136,15 @@ export function tradeCargoSlotsAfterTrade(
   return cargoFree + deliverTotal - harvestTotal;
 }
 
+/** Max units of one supply type harvestable in this Trade action (`TRD-1`: cargo only). */
 export function maxHarvestAmountForSupply(
-  maxPerAction: number,
   cargoFree: number,
   deliverTotal: number,
   harvestTotal: number,
   currentHarvestOnRow: number,
 ): number {
   const otherHarvest = harvestTotal - currentHarvestOnRow;
-  return Math.min(maxPerAction, Math.max(0, cargoFree + deliverTotal - otherHarvest));
+  return Math.max(0, cargoFree + deliverTotal - otherHarvest);
 }
 
 export function isTradeTokenDisabled(

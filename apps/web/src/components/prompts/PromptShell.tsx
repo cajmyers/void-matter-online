@@ -10,15 +10,35 @@ export interface PromptShellProps {
   readonly hint?: string;
   /** Shrink panel to content (play-table dock); gallery defaults to full width. */
   readonly fitContent?: boolean;
+  /** Wider dock panel for one detail-width card column (mission commission). */
+  readonly fitContentMissionCard?: boolean;
+  /** Stretch panel body so a nested scroll list can fill the playfield dock. */
+  readonly fillVertical?: boolean;
   readonly children: ReactNode;
 }
 
 /** Docked prompt chrome for the table (`implementation-plan.md` §5.3). Fixtures set copy only. */
-export function PromptShell({ title, headline, lead, hint, fitContent = false, children }: PromptShellProps) {
-  const shellClass = [styles.shell, fitContent ? styles.fitContent : undefined].filter(Boolean).join(" ");
+export function PromptShell({
+  title,
+  headline,
+  lead,
+  hint,
+  fitContent = false,
+  fitContentMissionCard = false,
+  fillVertical = false,
+  children,
+}: PromptShellProps) {
+  const shellClass = [
+    styles.shell,
+    fitContentMissionCard ? styles.fitContentMissionCard : fitContent ? styles.fitContent : undefined,
+    fillVertical ? styles.shellFill : undefined,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const bodyClass = [styles.body, fillVertical ? styles.bodyFill : undefined].filter(Boolean).join(" ");
   return (
     <Panel title={title} className={shellClass}>
-      <div className={styles.body}>
+      <div className={bodyClass}>
         <Typography variant="h5" className={styles.headline}>
           {headline}
         </Typography>

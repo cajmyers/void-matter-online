@@ -6,7 +6,6 @@ import { anomalyFixtures, planetFixtures } from "../../../fixtures/tiles";
 import { TileScalesFigure } from "../GalleryPage/Figure";
 import galleryStyles from "../GalleryPage/GalleryPage.module.css";
 import { buildAnomalyFigure, buildPlanetFigure } from "../tileCatalogFigures";
-import { centralNexusPassSupply } from "../../../view/centralNexusPassSupply";
 import styles from "./TilesPage.module.css";
 
 const planetGroups = ["High metal", "High fuel", "High component", "High tech"] as const;
@@ -42,7 +41,7 @@ export default function TilesPage() {
               note="Six gates"
               tiles={[
                 {
-                  body: { kind: "nexusCentral", title: "Central Nexus", passSupply: centralNexusPassSupply },
+                  body: { kind: "nexusCentral", title: "Central Nexus" },
                   gates: edgeOrder,
                 },
               ]}
@@ -88,7 +87,7 @@ export default function TilesPage() {
       <section className={galleryStyles.section} id="anomalies">
         <Typography variant="h3">Anomalies ({anomalyFixtures.length})</Typography>
         <Typography variant="body2" className={styles.lead}>
-          Discovery bonus at top; Interact or Passive marker at bottom.
+          Interact or Passive marker at the bottom (discovery bonus is in tile details, not on the map).
         </Typography>
         <div className={galleryStyles.group}>
           <div className={galleryStyles.grid}>

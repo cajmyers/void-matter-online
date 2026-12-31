@@ -15,7 +15,7 @@ export function ChromeSection() {
     <section className={styles.section} id="chrome">
       <Typography variant="h3">Chrome</Typography>
       <Typography variant="body2">
-        Top-bar HUD, turn flow, undo lock (`UX-2`), animation playback shell, and combat log rows. Fixtures only; the table
+        Top-bar HUD, turn flow, undo chain (`UX-1` / `UX-2`), animation playback shell, and combat log rows. Fixtures only; the table
         (`implementation-plan.md` §5.3) composes these regions.
       </Typography>
 
@@ -49,11 +49,11 @@ export function ChromeSection() {
           <Figure name="Pass" note="Ends your action without spending a token when legal">
             <Button variant="outlined">Pass</Button>
           </Figure>
-          <Figure name="Undo available" note="Before any commit point this turn">
-            <UndoControl locked={false} />
+          <Figure name="Undo available" note="Per-action chain on your turn (`UX-1`)">
+            <UndoControl />
           </Figure>
-          <Figure name="Undo locked" note="After flip, draw, peek, or dice (`UX-2`)">
-            <UndoControl locked />
+          <Figure name="Undo empty" note="Chain cleared at turn end or after reveal/dice (`UX-2`); later actions start a new chain">
+            <UndoControl disabled />
           </Figure>
           <Figure name="Speed and skip" note="Gallery demo sets `--motion-speed` while mounted">
             <PlaybackControls applyGlobalSpeed />

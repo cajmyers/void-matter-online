@@ -50,8 +50,8 @@ describe("tile content (technical-proposal Appendices B and C)", () => {
 
   it("never demands a resource the planet supplies", () => {
     for (const planet of planets) {
-      const supplied = new Set(planet.supply.map((entry) => entry.resource));
-      for (const entry of planet.demand) expect(supplied.has(entry.resource)).toBe(false);
+      const supplied = new Set(planet.supply);
+      for (const resource of planet.demand) expect(supplied.has(resource)).toBe(false);
     }
   });
 

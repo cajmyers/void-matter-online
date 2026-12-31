@@ -35,6 +35,8 @@ export interface GameView {
   readonly viewerFleet: ViewerFleetView;
   readonly viewerMat: ViewerPlayerMatView;
   readonly rivals: readonly RivalStripView[];
+  /** Central Nexus pass supply for this Action phase (`design-decisions.md` passing). */
+  readonly centralNexusPassSupply: FactionPoolView;
   /** Fixture-only pending prompt; on `#/` local token presses override until cleared. */
   readonly pending?: TablePromptView;
 }

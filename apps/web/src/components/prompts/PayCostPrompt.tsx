@@ -11,10 +11,21 @@ export interface PayCostPromptProps {
   readonly lead?: string;
   readonly payments: readonly { readonly resource: ResourceId; readonly count: number }[];
   readonly exchange?: { readonly need: ResourceId; readonly substitute: ResourceId };
+  readonly canPay?: boolean;
+  readonly onPay?: () => void;
+  readonly onCancel?: () => void;
 }
 
 /** 9 — Pay a cost; 3-for-1 when exact resources are missing. */
-export function PayCostPrompt({ headline, lead, payments, exchange }: PayCostPromptProps) {
+export function PayCostPrompt({
+  headline,
+  lead,
+  payments,
+  exchange,
+  canPay = true,
+  onPay,
+  onCancel,
+}: PayCostPromptProps) {
   return (
     <PromptShell fitContent title="Pay cost" headline={headline} lead={lead}>
       <div className={shared.costRow}>
@@ -28,8 +39,10 @@ export function PayCostPrompt({ headline, lead, payments, exchange }: PayCostPro
       </div>
       {exchange ? <Exchange3For1Notice need={exchange.need} substitute={exchange.substitute} /> : null}
       <div className={shared.actions}>
-        <Button type="button">Pay</Button>
-        <Button type="button" variant="text">
+        <Button type="button" disabled={!canPay} onClick={onPay}>
+          Pay
+        </Button>
+        <Button type="button" variant="text" onClick={onCancel}>
           Cancel
         </Button>
       </div>

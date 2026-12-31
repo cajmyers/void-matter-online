@@ -25,9 +25,20 @@ export function TablePromptDock({
     return null;
   }
 
+  const tallDock =
+    prompt.kind === "interactPickMission" ||
+    prompt.kind === "interactPickUpgrade" ||
+    prompt.kind === "interactPickCrew";
+  const rootClass = [styles.root, tallDock ? styles.rootTall : undefined].filter(Boolean).join(" ");
+
   return (
-    <div className={styles.root} data-table-prompt-dock aria-live="polite">
-      <div className={styles.shell} role="region" aria-label="Pending action">
+    <div className={rootClass} data-table-prompt-dock aria-live="polite">
+      <div
+        className={styles.shell}
+        role="region"
+        aria-label="Pending action"
+        data-block-board-wheel="true"
+      >
         {onDismiss ? (
           <Button
             type="button"

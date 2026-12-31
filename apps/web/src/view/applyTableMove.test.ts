@@ -27,6 +27,7 @@ describe("confirmTableMoveDestination", () => {
       midGame4SeatHiddenTileAt,
     );
     expect(result.nextPrompt).toBeNull();
+    expect(result.breaksUndoChain).toBe(false);
     const moved = result.view.viewerFleet.ships.find((row) => row.instanceId === ship.instanceId);
     expect(moved?.mapPosition).toEqual({ q: -1, r: -1 });
     expect(moved?.moveTokenExhausted).toBe(true);
@@ -58,6 +59,7 @@ describe("confirmTableMoveDestination", () => {
       midGame4SeatHiddenTileAt,
     );
     expect(result.nextPrompt?.kind).toBe("orientTile");
+    expect(result.breaksUndoChain).toBe(true);
     if (result.nextPrompt?.kind !== "orientTile") return;
     expect(result.nextPrompt.rotationSteps.length).toBeGreaterThan(0);
     const mapHex = result.view.map.find((hex) => hex.q === pair.to.q && hex.r === pair.to.r);

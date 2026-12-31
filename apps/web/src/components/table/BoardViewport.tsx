@@ -14,6 +14,7 @@ import styles from "./BoardViewport.module.css";
 const minZoom = 0.45;
 const maxZoom = 1.8;
 const defaultZoom = 1;
+const viewportFitPadding = 12;
 /** Wheel / trackpad sensitivity; lower = slower zoom. */
 const zoomWheelSensitivity = 0.0021;
 /** After the last wheel tick, re-rasterize the map at `zoom` for sharp HiDPI pixels. */
@@ -41,6 +42,28 @@ function clampZoom(zoom: number): number {
   return Math.min(maxZoom, Math.max(minZoom, zoom));
 }
 
+/** Scale the map so its intrinsic height fills the viewport (centred horizontally). */
+export function heightFitCamera(
+  viewportWidth: number,
+  viewportHeight: number,
+  boardWidth: number,
+  boardHeight: number,
+): CameraState {
+  if (boardHeight <= 0 || viewportHeight <= 0) {
+    return { zoom: defaultZoom, pan: { x: 0, y: 0 } };
+  }
+  const zoom = clampZoom((viewportHeight - viewportFitPadding * 2) / boardHeight);
+  const scaledW = boardWidth * zoom;
+  const scaledH = boardHeight * zoom;
+  return {
+    zoom,
+    pan: {
+      x: (viewportWidth - scaledW) / 2,
+      y: (viewportHeight - scaledH) / 2,
+    },
+  };
+}
+
 /** Pan and zoom wrapper for the play-table board (`implementation-plan.md` §5.3). */
 export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardViewportProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -49,7 +72,7 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
     zoom: defaultZoom,
     pan: initialPan ?? { x: 0, y: 0 },
   }));
-  const didAutoCenter = useRef(initialPan !== undefined);
+  const userAdjustedCamera = useRef(initialPan !== undefined);
   const [dragging, setDragging] = useState(false);
   const [interactiveZoom, setInteractiveZoom] = useState(false);
   const dragOrigin = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
@@ -74,20 +97,46 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
     };
   }, []);
 
-  useLayoutEffect(() => {
-    if (didAutoCenter.current) return;
+  const applyHeightFit = useCallback(() => {
+    if (initialPan !== undefined || userAdjustedCamera.current) {
+      return;
+    }
     const viewport = viewportRef.current;
     const board = boardRef.current;
-    if (!viewport || !board || board.offsetWidth === 0) return;
-    didAutoCenter.current = true;
-    setCamera((current) => ({
-      ...current,
-      pan: {
-        x: (viewport.clientWidth - board.offsetWidth) / 2,
-        y: (viewport.clientHeight - board.offsetHeight) / 2,
-      },
-    }));
-  });
+    if (!viewport || !board || board.offsetHeight === 0) {
+      return;
+    }
+    setCamera((current) => {
+      const layoutScale = interactiveZoom ? 1 : current.zoom;
+      const intrinsicW = board.offsetWidth / layoutScale;
+      const intrinsicH = board.offsetHeight / layoutScale;
+      return heightFitCamera(viewport.clientWidth, viewport.clientHeight, intrinsicW, intrinsicH);
+    });
+  }, [initialPan, interactiveZoom]);
+
+  useLayoutEffect(() => {
+    applyHeightFit();
+    const board = boardRef.current;
+    if (!board || initialPan !== undefined) {
+      return;
+    }
+    const observer = new ResizeObserver(() => applyHeightFit());
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [applyHeightFit, initialPan]);
+
+  useEffect(() => {
+    if (initialPan !== undefined) {
+      return;
+    }
+    const viewport = viewportRef.current;
+    if (!viewport) {
+      return;
+    }
+    const observer = new ResizeObserver(() => applyHeightFit());
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [applyHeightFit, initialPan]);
 
   useEffect(() => {
     const onWheel = (event: WheelEvent) => {
@@ -104,6 +153,7 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
 
       event.preventDefault();
       event.stopPropagation();
+      userAdjustedCamera.current = true;
       scheduleZoomRaster();
 
       const rect = viewport.getBoundingClientRect();
@@ -136,7 +186,12 @@ export function BoardViewport({ children, initialPan, wheelRegionRef }: BoardVie
   const onPointerDown = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
       if (event.button !== 0) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-ship-badge]")) {
+        return;
+      }
       event.preventDefault();
+      userAdjustedCamera.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
       dragOrigin.current = { x: event.clientX, y: event.clientY, panX: camera.pan.x, panY: camera.pan.y };
       setDragging(true);

@@ -11,6 +11,9 @@ import { moveEntryEdgeOnDestination } from "./moveEntryEdge";
 import type { MapHexView, MapTileView } from "./mapView";
 import type { TablePromptView } from "./tablePromptView";
 import { recordTableDecision } from "./recordTableDecision";
+import type { ActionTokenKind } from "../components/game/resources";
+import { exhaustTokenAfterAction } from "./applyTableActionTokens";
+import { fieldsFromActionPrompt } from "./promptActionToken";
 
 function moveShipInView(view: GameView, shipInstanceId: string, q: number, r: number): GameView {
   return {
@@ -24,18 +27,6 @@ function moveShipInView(view: GameView, shipInstanceId: string, q: number, r: nu
         ship.instanceId === shipInstanceId
           ? { ...ship, mapPosition: { ...ship.mapPosition, q, r } }
           : ship,
-      ),
-    },
-  };
-}
-
-function exhaustMoveToken(view: GameView, shipInstanceId: string): GameView {
-  return {
-    ...view,
-    viewerFleet: {
-      ...view.viewerFleet,
-      ships: view.viewerFleet.ships.map((ship) =>
-        ship.instanceId === shipInstanceId ? { ...ship, moveTokenExhausted: true } : ship,
       ),
     },
   };
@@ -57,6 +48,8 @@ function rotationOptionLabel(steps: number): string {
 export interface ConfirmMoveResult {
   readonly view: GameView;
   readonly nextPrompt: TablePromptView | null;
+  /** Hidden reveal on this commit (`UX-2`): clear undo chain, not lock undo for the turn. */
+  readonly breaksUndoChain: boolean;
 }
 
 export function confirmTableMoveDestination(
@@ -67,7 +60,7 @@ export function confirmTableMoveDestination(
 ): ConfirmMoveResult {
   const ship = view.viewerFleet.ships.find((row) => row.instanceId === prompt.shipInstanceId);
   if (!ship || prompt.moveBlocked) {
-    return { view, nextPrompt: null };
+    return { view, nextPrompt: null, breaksUndoChain: false };
   }
 
   const catalogue = playerShips.find((row) => row.id === ship.shipCatalogueId);
@@ -92,25 +85,35 @@ export function confirmTableMoveDestination(
 
   if (!wasFaceDown) {
     return {
-      view: exhaustMoveToken(moved, prompt.shipInstanceId),
+      view: exhaustTokenAfterAction(moved, prompt.shipInstanceId, "move", prompt.officerCrewCatalogueId),
       nextPrompt: null,
+      breaksUndoChain: false,
     };
   }
 
   const revealed = resolveHiddenTile(dest.q, dest.r);
   if (!revealed || revealed.kind === "faceDown") {
-    return { view: exhaustMoveToken(moved, prompt.shipInstanceId), nextPrompt: null };
+    return {
+      view: exhaustTokenAfterAction(moved, prompt.shipInstanceId, "move", prompt.officerCrewCatalogueId),
+      nextPrompt: null,
+      breaksUndoChain: false,
+    };
   }
+
+  const breaksUndoChain = true;
 
   const baseGates = baseGatesForMapTile(revealed);
   if (!baseGates || !entryEdge) {
     const gates = gatesForBoardHex(dest.q, dest.r, [...baseGates ?? []]);
     return {
-      view: exhaustMoveToken(
+      view: exhaustTokenAfterAction(
         updateMapHex(moved, dest.q, dest.r, revealed, gates),
         prompt.shipInstanceId,
+        "move",
+        prompt.officerCrewCatalogueId,
       ),
       nextPrompt: null,
+      breaksUndoChain,
     };
   }
 
@@ -132,8 +135,9 @@ export function confirmTableMoveDestination(
     tile: revealed,
     rotationSteps,
     selectedRotationSteps: defaultSteps,
+    ...fieldsFromActionPrompt(prompt),
   };
-  return { view: withReveal, nextPrompt: orientPrompt };
+  return { view: withReveal, nextPrompt: orientPrompt, breaksUndoChain };
 }
 
 export function previewOrientRotationOnMap(
@@ -164,7 +168,7 @@ export function confirmTableOrientTile(
 ): GameView {
   const baseGates = baseGatesForMapTile(prompt.tile);
   if (!baseGates) {
-    return exhaustMoveToken(view, prompt.shipInstanceId);
+    return exhaustTokenAfterAction(view, prompt.shipInstanceId, "move", prompt.officerCrewCatalogueId);
   }
   const gates = gatesForBoardHex(prompt.hexQ, prompt.hexR, rotateEdges(baseGates, rotationSteps));
   const updated = updateMapHex(view, prompt.hexQ, prompt.hexR, prompt.tile, gates);
@@ -177,7 +181,8 @@ export function confirmTableOrientTile(
       rotationSteps,
     },
   });
-  return exhaustMoveToken(updated, prompt.shipInstanceId);
+  const tokenKind: ActionTokenKind = prompt.exhaustTacticalOnConfirm ? "tactical" : "move";
+  return exhaustTokenAfterAction(updated, prompt.shipInstanceId, tokenKind, prompt.officerCrewCatalogueId);
 }
 
 export function orientTilePromptHeadline(tile: MapTileView): string {
