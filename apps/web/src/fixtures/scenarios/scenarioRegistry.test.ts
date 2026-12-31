@@ -32,12 +32,15 @@ describe("scenarioRegistry", () => {
       "midGame4Seat",
       "blockade",
       "tileOrientation",
+      "damageChoice",
+      "reactionWindow",
+      "payment3for1",
     ]);
   });
 
   it("throws for scenarios not yet authored", () => {
-    expect(() => loadTableScenario("damageChoice")).toThrow(/not implemented/i);
-    expect(tableScenarioDefinition("damageChoice").ready).toBe(false);
+    expect(() => loadTableScenario("botTurnPlayback")).toThrow(/not implemented/i);
+    expect(tableScenarioDefinition("botTurnPlayback").ready).toBe(false);
   });
 
   it("covers every combat scenario id", () => {

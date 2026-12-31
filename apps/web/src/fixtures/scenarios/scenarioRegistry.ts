@@ -5,6 +5,9 @@ import { combatInProgressView } from "./combatInProgress";
 import { midGame2SeatHiddenTileAt, midGame2SeatView } from "./midGame2Seat";
 import { midGame4SeatHiddenTileAt, midGame4SeatView } from "./midGame4Seat";
 import { blockadeHiddenTileAt, blockadeView } from "./blockade";
+import { damageChoiceView } from "./damageChoice";
+import { payment3for1View } from "./payment3for1";
+import { reactionWindowView } from "./reactionWindow";
 import { setup2SeatHiddenTileAt, setup2SeatView } from "./setup2Seat";
 import { setup4SeatHiddenTileAt, setup4SeatView } from "./setup4Seat";
 import { tileOrientationHiddenTileAt, tileOrientationView } from "./tileOrientation";
@@ -84,19 +87,22 @@ const tableScenarios: Record<TableScenarioId, TableScenarioDefinition> = {
     id: "damageChoice",
     label: "Damage choice",
     summary: "Cubes-or-component prompt, including forced overflow.",
-    ready: false,
+    ready: true,
+    load: () => damageChoiceView,
   },
   reactionWindow: {
     id: "reactionWindow",
     label: "Reaction window",
     summary: "Decoy Launcher reaction with 3-for-1 exchange offered.",
-    ready: false,
+    ready: true,
+    load: () => reactionWindowView,
   },
   payment3for1: {
     id: "payment3for1",
     label: "3-for-1 payment",
     summary: "Purchase short by one resource.",
-    ready: false,
+    ready: true,
+    load: () => payment3for1View,
   },
   botTurnPlayback: {
     id: "botTurnPlayback",
