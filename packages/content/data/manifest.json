@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "v5-owner",
+  "contentSetId": "void-matter-online",
+  "description": "Authoritative catalogue for tiles, cards, ships, and slice deck definitions. Same document shapes are intended for Firestore import later.",
+  "collections": {
+    "tiles/anomalies": "data/tiles/anomalies.json",
+    "tiles/planets": "data/tiles/planets.json",
+    "cards/s1-assets": "data/cards/s1-assets.json",
+    "cards/s2-assets": "data/cards/s2-assets.json",
+    "cards/s3-assets": "data/cards/s3-assets.json",
+    "cards/s4-assets": "data/cards/s4-assets.json",
+    "enemies/iron-syndicate": "data/enemies/iron-syndicate.json",
+    "enemies/prism-ascendancy": "data/enemies/prism-ascendancy.json",
+    "enemies/the-hive": "data/enemies/the-hive.json",
+    "decks/enemy-full": "data/decks/enemy-decks-full.json",
+    "decks/enemy-slice": "data/decks/enemy-deck-slice.json",
+    "ships/player": "data/ships/player-ships.json",
+    "crew/ensigns": "data/crew/ensigns.json",
+    "crew/commanders": "data/crew/commanders.json",
+    "slices/first-playable": "data/slices/first-playable.json",
+    "decks/sector-markets": "data/decks/sector-markets.json",
+    "decks/crew": "data/decks/crew-deck.json",
+    "missions/catalogue": "data/missions/missions.json",
+    "decks/mission-slice": "data/decks/mission-deck-slice.json",
+    "decks/mission-full": "data/decks/mission-deck-full.json"
+  }
+}

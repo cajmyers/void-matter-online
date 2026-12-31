@@ -1,0 +1,26 @@
+.cube {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--shape-border-radius-sm);
+  background: var(--game-state-locked);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--game-state-locked) 60%, transparent);
+}
+
+.cross {
+  fill: none;
+  stroke: var(--palette-primary-contrast-text);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.track {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+
+.full {
+  color: var(--game-state-pinned);
+}

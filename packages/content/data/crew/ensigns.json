@@ -1,0 +1,36 @@
+[
+  {
+    "id": "pilot",
+    "title": "Pilot",
+    "text": "",
+    "costs": [{ "resource": "h3", "amount": 3 }],
+    "actionToken": "move"
+  },
+  {
+    "id": "merchant",
+    "title": "Merchant",
+    "text": "",
+    "costs": [
+      { "resource": "h3", "amount": 1 },
+      { "resource": "qp", "amount": 2 }
+    ],
+    "actionToken": "trade"
+  },
+  {
+    "id": "tactical",
+    "title": "Tactical",
+    "text": "",
+    "costs": [{ "resource": "pc", "amount": 3 }],
+    "actionToken": "tactical"
+  },
+  {
+    "id": "scout",
+    "title": "Scout",
+    "text": "",
+    "costs": [
+      { "resource": "pc", "amount": 1 },
+      { "resource": "qp", "amount": 2 }
+    ],
+    "actionToken": "interact"
+  }
+]

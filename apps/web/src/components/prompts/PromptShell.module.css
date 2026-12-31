@@ -1,0 +1,47 @@
+.shell {
+  width: 100%;
+  max-width: 520px;
+  box-shadow: var(--panel-shadow), var(--glow-primary);
+}
+
+.fitContent {
+  width: max-content;
+  max-width: min(calc(100vw - var(--spacing-4)), 28rem);
+}
+
+/** Single full-width mission card in a scroll list (`cardWidthDetail` + panel chrome). */
+.fitContentMissionCard {
+  width: max-content;
+  max-width: min(calc(100vw - var(--spacing-4)), 17.5rem);
+}
+
+.headline {
+  color: var(--palette-text-primary);
+}
+
+.lead {
+  color: var(--palette-text-secondary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.shellFill {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.bodyFill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hint {
+  color: var(--palette-text-secondary);
+}

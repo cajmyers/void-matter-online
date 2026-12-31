@@ -1,0 +1,261 @@
+[
+  {
+    "id": "planet-aethel-9",
+    "name": "Aethel-9",
+    "group": "High metal",
+    "pattern": "cl",
+    "supply": [
+      "tc"
+    ],
+    "demand": [
+      "h3",
+      "qp"
+    ]
+  },
+  {
+    "id": "planet-vulkans-forge",
+    "name": "Vulkan's Forge",
+    "group": "High metal",
+    "pattern": "y",
+    "supply": [
+      "tc",
+      "h3"
+    ],
+    "demand": [
+      "pc",
+      "qp"
+    ]
+  },
+  {
+    "id": "planet-gorgon-prime",
+    "name": "Gorgon Prime",
+    "group": "High metal",
+    "pattern": "ar",
+    "supply": [
+      "tc"
+    ],
+    "demand": [
+      "h3",
+      "pc"
+    ]
+  },
+  {
+    "id": "planet-caelum-mining-hub",
+    "name": "Caelum Mining Hub",
+    "group": "High metal",
+    "pattern": "al",
+    "supply": [
+      "tc"
+    ],
+    "demand": [
+      "qp"
+    ]
+  },
+  {
+    "id": "planet-the-iron-ring",
+    "name": "The Iron Ring",
+    "group": "High metal",
+    "pattern": "cl",
+    "supply": [
+      "tc",
+      "pc"
+    ],
+    "demand": [
+      "h3"
+    ]
+  },
+  {
+    "id": "planet-zephyrus-minor",
+    "name": "Zephyrus Minor",
+    "group": "High fuel",
+    "pattern": "ar",
+    "supply": [
+      "h3"
+    ],
+    "demand": [
+      "tc",
+      "qp"
+    ]
+  },
+  {
+    "id": "planet-krakens-breath",
+    "name": "Kraken's Breath",
+    "group": "High fuel",
+    "pattern": "al",
+    "supply": [
+      "h3"
+    ],
+    "demand": [
+      "tc",
+      "pc"
+    ]
+  },
+  {
+    "id": "planet-osiris-4",
+    "name": "Osiris-4",
+    "group": "High fuel",
+    "pattern": "cl",
+    "supply": [
+      "h3",
+      "tc"
+    ],
+    "demand": [
+      "qp"
+    ]
+  },
+  {
+    "id": "planet-boreas-station",
+    "name": "Boreas Station",
+    "group": "High fuel",
+    "pattern": "y",
+    "supply": [
+      "h3"
+    ],
+    "demand": [
+      "tc",
+      "pc"
+    ]
+  },
+  {
+    "id": "planet-neptunia-prime",
+    "name": "Neptunia Prime",
+    "group": "High fuel",
+    "pattern": "ar",
+    "supply": [
+      "h3",
+      "pc"
+    ],
+    "demand": [
+      "tc"
+    ]
+  },
+  {
+    "id": "planet-nova-forge",
+    "name": "Nova Forge",
+    "group": "High component",
+    "pattern": "al",
+    "supply": [
+      "pc",
+      "tc"
+    ],
+    "demand": [
+      "h3",
+      "qp"
+    ]
+  },
+  {
+    "id": "planet-stallos-prime",
+    "name": "Stallos Prime",
+    "group": "High component",
+    "pattern": "cl",
+    "supply": [
+      "pc"
+    ],
+    "demand": [
+      "tc",
+      "h3"
+    ]
+  },
+  {
+    "id": "planet-ares-citadel",
+    "name": "Ares Citadel",
+    "group": "High component",
+    "pattern": "ar",
+    "supply": [
+      "pc",
+      "tc"
+    ],
+    "demand": [
+      "h3"
+    ]
+  },
+  {
+    "id": "planet-steelhold-alpha",
+    "name": "Steelhold Alpha",
+    "group": "High component",
+    "pattern": "al",
+    "supply": [
+      "pc"
+    ],
+    "demand": [
+      "tc",
+      "qp"
+    ]
+  },
+  {
+    "id": "planet-vanguard-station",
+    "name": "Vanguard Station",
+    "group": "High component",
+    "pattern": "cl",
+    "supply": [
+      "pc",
+      "h3"
+    ],
+    "demand": [
+      "tc"
+    ]
+  },
+  {
+    "id": "planet-solaria-prime",
+    "name": "Solaria Prime",
+    "group": "High tech",
+    "pattern": "ar",
+    "supply": [
+      "qp"
+    ],
+    "demand": [
+      "tc",
+      "h3"
+    ]
+  },
+  {
+    "id": "planet-xanadu-core",
+    "name": "Xanadu Core",
+    "group": "High tech",
+    "pattern": "al",
+    "supply": [
+      "qp",
+      "pc"
+    ],
+    "demand": [
+      "h3"
+    ]
+  },
+  {
+    "id": "planet-apex-laboratories",
+    "name": "Apex Laboratories",
+    "group": "High tech",
+    "pattern": "cl",
+    "supply": [
+      "qp"
+    ],
+    "demand": [
+      "pc"
+    ]
+  },
+  {
+    "id": "planet-elysium-nexus",
+    "name": "Elysium Nexus",
+    "group": "High tech",
+    "pattern": "ar",
+    "supply": [
+      "qp",
+      "h3"
+    ],
+    "demand": [
+      "tc"
+    ]
+  },
+  {
+    "id": "planet-chronos-research-outpost",
+    "name": "Chronos Research Outpost",
+    "group": "High tech",
+    "pattern": "al",
+    "supply": [
+      "qp"
+    ],
+    "demand": [
+      "h3"
+    ]
+  }
+]

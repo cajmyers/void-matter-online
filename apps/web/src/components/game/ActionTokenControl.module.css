@@ -1,0 +1,53 @@
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: var(--spacing-0-5);
+  margin: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--shape-border-radius-sm);
+  transition:
+    border-color var(--transitions-duration-short) var(--transitions-easing-standard),
+    background-color var(--transitions-duration-short) var(--transitions-easing-standard);
+}
+
+.control:not(:disabled):hover {
+  border-color: var(--game-state-hover);
+  background: color-mix(in srgb, var(--palette-action-hover) 40%, transparent);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--palette-primary-main);
+  outline-offset: 2px;
+}
+
+.control:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.controlDock:not(:disabled) {
+  border-color: color-mix(in srgb, var(--palette-divider) 85%, transparent);
+  background: color-mix(in srgb, var(--palette-background-paper) 55%, transparent);
+}
+
+.controlDock:not(:disabled):hover {
+  border-color: var(--palette-primary-main);
+  background: color-mix(in srgb, var(--palette-primary-main) 12%, var(--palette-background-paper));
+}
+
+.controlDock {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 3px;
+  align-self: stretch;
+  box-sizing: border-box;
+}
