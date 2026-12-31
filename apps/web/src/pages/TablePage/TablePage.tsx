@@ -4,7 +4,6 @@ import { BotTurnBanner } from "../../components/game/BotTurnBanner";
 import { GameOverBanner } from "../../components/game/GameOverBanner";
 import { MaintenanceStepList } from "../../components/game/MaintenanceStepList";
 import { PhaseBanner } from "../../components/game/PhaseBanner";
-import { StrandedBanner } from "../../components/game/StrandedBanner";
 import { VoidMatterLogo } from "../../components/game/VoidMatterLogo";
 import { VmTrackerRow } from "../../components/game/VmTrackerRow";
 import { SpaceBackdrop } from "../../components/game/SpaceBackdrop";
@@ -1133,11 +1132,9 @@ export default function TablePage() {
               <GameOverBanner winnerLabel={view.gameOver.winnerLabel} />
             </div>
           ) : null}
-          {view.stranded ||
-          (view.botTurnAction && showBotTurnContinue) ||
+          {(view.botTurnAction && showBotTurnContinue) ||
           (view.phase === "Maintenance" && view.maintenanceStep) ? (
             <div className={styles.tableChrome}>
-              {view.stranded ? <StrandedBanner seatLabel={view.stranded.seatLabel} /> : null}
               {view.botTurnAction && showBotTurnContinue ? (
                 <BotTurnBanner seatLabel={activeSeatLabel} actionSummary={view.botTurnAction} />
               ) : null}

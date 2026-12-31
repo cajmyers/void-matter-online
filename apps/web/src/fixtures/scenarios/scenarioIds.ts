@@ -17,7 +17,6 @@ export const tableScenarioIds = [
   "botTurnPlayback",
   "maintenanceStep",
   "gameOver",
-  "stranded",
 ] as const;
 
 export type TableScenarioId = (typeof tableScenarioIds)[number];

@@ -38,7 +38,6 @@ describe("scenarioRegistry", () => {
       "botTurnPlayback",
       "maintenanceStep",
       "gameOver",
-      "stranded",
     ]);
   });
 

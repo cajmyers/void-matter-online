@@ -9,7 +9,6 @@ import { botTurnPlaybackView } from "./botTurnPlayback";
 import { damageChoiceView } from "./damageChoice";
 import { gameOverView } from "./gameOver";
 import { maintenanceStepView } from "./maintenanceStep";
-import { strandedView } from "./stranded";
 import { payment3for1View } from "./payment3for1";
 import { reactionWindowView } from "./reactionWindow";
 import { setup2SeatHiddenTileAt, setup2SeatView } from "./setup2Seat";
@@ -128,13 +127,6 @@ const tableScenarios: Record<TableScenarioId, TableScenarioDefinition> = {
     summary: "Third VM taken, immediate end.",
     ready: true,
     load: () => gameOverView,
-  },
-  stranded: {
-    id: "stranded",
-    label: "Stranded",
-    summary: "Soft-lock stranded banner (CON-1).",
-    ready: true,
-    load: () => strandedView,
   },
 };
 

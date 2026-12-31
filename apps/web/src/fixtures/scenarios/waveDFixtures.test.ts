@@ -3,7 +3,6 @@ import { loadTableScenario } from "./scenarioRegistry";
 import { botTurnPlaybackView } from "./botTurnPlayback";
 import { gameOverView } from "./gameOver";
 import { maintenanceStepView } from "./maintenanceStep";
-import { strandedView } from "./stranded";
 
 describe("wave D table chrome scenarios", () => {
   it("botTurnPlayback is on a rival seat with banner copy", () => {
@@ -22,12 +21,8 @@ describe("wave D table chrome scenarios", () => {
     expect(winner).toBeDefined();
   });
 
-  it("stranded flags the viewer seat", () => {
-    expect(strandedView.stranded?.seatLabel).toBe("You");
-  });
-
   it("loads wave D scenarios through the registry", () => {
-    for (const id of ["botTurnPlayback", "maintenanceStep", "gameOver", "stranded"] as const) {
+    for (const id of ["botTurnPlayback", "maintenanceStep", "gameOver"] as const) {
       expect(loadTableScenario(id).scenarioId).toBe(id);
     }
   });

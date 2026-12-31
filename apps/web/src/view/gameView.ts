@@ -43,6 +43,4 @@ export interface GameView {
   readonly botTurnAction?: string;
   /** Third VM taken (`implementation-plan.md` §5.4 `gameOver`). */
   readonly gameOver?: { readonly winnerLabel: string };
-  /** Connectivity soft-lock flag (`CON-1`). */
-  readonly stranded?: { readonly seatLabel: string };
 }

@@ -221,9 +221,8 @@ A dev toolbar on `/` that swaps the fixture. This is what lets you see the game 
 | `maintenanceStep` | The ten-step Maintenance list with the current step lit |
 | `combatInProgress` | A multi-ship free-for-all on the **combat page** (`#/combat` or equivalent): initiative groups, dice, combat prompts, and the **combat log** (not mounted on `#/`) |
 | `gameOver` | Third VM taken, immediate end |
-| `stranded` | The soft-lock "stranded" condition banner (`CON-1`) |
 
-Exit: each scenario loads from the toolbar and looks right. You can screenshot any of them.
+Exit: each scenario loads from the toolbar and looks right. (No stranded scenario: `CON-1` is resolved in play by Nexus Hop `NEX-1`.) You can screenshot any of them.
 
 ### 5.5 Sub-stage 1e: motion lab (M)
 
