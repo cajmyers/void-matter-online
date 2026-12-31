@@ -23,7 +23,7 @@ import styles from "./TableFleetDock.module.css";
 export function TableFleetDock({
   fleet,
   selectedShipInstanceId = null,
-  overlayHostRef,
+  overlayHost,
   onActiveShip,
   onInspectCard,
   onRequestClosePeer,
@@ -53,7 +53,7 @@ export function TableFleetDock({
   readonly map: readonly MapHexView[];
   readonly shipsOnMap: readonly ShipOnMapView[];
   readonly selectedShipInstanceId?: string | null;
-  readonly overlayHostRef: RefObject<HTMLElement | null>;
+  readonly overlayHost: HTMLElement | null;
   readonly onActiveShip: (instanceId: string) => void;
   readonly onInspectCard?: (target: TableCardInspectTarget) => void;
   /** Markets dock bumps this when a market tab opens so the fleet overlay closes. */
@@ -86,7 +86,8 @@ export function TableFleetDock({
   const barRef = useRef<HTMLElement>(null);
   const defaultTabId = defaultFleetDockTab(fleet);
   const [fleetOpen, setFleetOpen] = useState(false);
-  const [activeTabId, setActiveTabId] = useState<string>(defaultTabId);
+  const [pickedTabId, setPickedTabId] = useState<string>(defaultTabId);
+  const activeTabId = selectedShipInstanceId ?? pickedTabId;
   const tabs = useMemo(
     () =>
       buildFleetDockTabs(
@@ -112,12 +113,6 @@ export function TableFleetDock({
       viewerActionsInactive,
     ],
   );
-
-  useEffect(() => {
-    if (selectedShipInstanceId) {
-      setActiveTabId(selectedShipInstanceId);
-    }
-  }, [selectedShipInstanceId]);
 
   const onTabHover = useCallback(
     (tabId: string) => {
@@ -176,7 +171,7 @@ export function TableFleetDock({
       }
       onRequestClosePeer?.();
       ignoreCloseUntil.current = performance.now() + 250;
-      setActiveTabId(tabId);
+      setPickedTabId(tabId);
       if (selectableShipInstanceIds && !selectableShipInstanceIds.has(tabId)) {
         return;
       }
@@ -190,6 +185,8 @@ export function TableFleetDock({
     if (externalCloseSignal === undefined || externalCloseSignal === 0) {
       return;
     }
+    // Cross-dock close signal from markets / rival overlays.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional one-shot signal, not derivable from props alone
     closeFleet();
   }, [closeFleet, externalCloseSignal]);
 
@@ -206,12 +203,12 @@ export function TableFleetDock({
     }
     onRequestClosePeer?.();
     ignoreCloseUntil.current = performance.now() + 250;
-    setActiveTabId(selectedShipInstanceId);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- openPanelSignal is an imperative bump from the map rail
+    setPickedTabId(selectedShipInstanceId);
     setFleetOpen(true);
   }, [onRequestClosePeer, openPanelSignal, selectedShipInstanceId]);
 
   const active = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
-  const overlayHost = overlayHostRef.current;
 
   useEffect(() => {
     if (!fleetOpen) return;

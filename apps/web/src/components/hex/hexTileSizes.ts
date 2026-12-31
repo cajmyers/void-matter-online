@@ -59,12 +59,6 @@ export function hexTileMarketLayout(hexSize: number): HexTileMarketLayout {
   };
 }
 
-function pillVerticalBounds(layout: HexTileMarketLayout) {
-  const { cube, pillPadY, pillHeight } = layout;
-  const pillTop = -cube / 2 - pillPadY;
-  return { pillTop, pillBottom: pillTop + pillHeight };
-}
-
 /** Centre y for damage cubes inside a market pill (row-local coordinates). */
 export function hexTileMarketLockCenterY(): number {
   return 0;

@@ -2,7 +2,7 @@ import { playerShips } from "@void-matter/content";
 import { ownerGalleryAssetCardsById } from "../fixtures/sectorAssetCards";
 import type { FleetShipView } from "./fleetView";
 import { deriveFleetShipStats } from "./fleetShipStats";
-import { tradeLegalityForShip, type TradePlanetContext } from "./fleetShipTrade";
+import { tradeLegalityForShip } from "./fleetShipTrade";
 import type { SeatNumber } from "../components/game/resources";
 import type { MapHexView, ShipOnMapView } from "./mapView";
 import type { TablePromptView } from "./tablePromptView";

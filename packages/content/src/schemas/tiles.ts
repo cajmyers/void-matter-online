@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { edgeNameSchema, resourceAmountSchema, resourceIdSchema } from "./primitives";
+import { edgeNameSchema, resourceIdSchema } from "./primitives";
 
 export const anomalyAbilitySchema = z.enum(["interact", "passive"]);
 export type AnomalyAbility = z.infer<typeof anomalyAbilitySchema>;

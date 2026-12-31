@@ -7,8 +7,8 @@ import styles from "./FleetDockShipRail.module.css";
 
 export function FleetDockShipRail({
   tabs,
-  activeTabId,
-  fleetOpen,
+  activeTabId: _activeTabId,
+  fleetOpen: _fleetOpen,
   selectedShipInstanceId,
   selectableShipInstanceIds,
   onTabSelect,

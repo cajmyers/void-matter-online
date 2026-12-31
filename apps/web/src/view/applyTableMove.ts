@@ -1,7 +1,6 @@
 import { axialKey, rotateEdges } from "../components/hex/hexGeometry";
 import { gatesForBoardHex } from "../fixtures/board/boardLayout4Seat";
 import { playerShips } from "@void-matter/content";
-import type { Decision } from "./decision";
 import { ownerGalleryAssetCardsById } from "../fixtures/sectorAssetCards";
 import type { GameView } from "./gameView";
 import { baseGatesForMapTile } from "./baseGatesForMapTile";

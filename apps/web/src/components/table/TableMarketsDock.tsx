@@ -16,14 +16,14 @@ import styles from "./TableMarketsDock.module.css";
 
 export function TableMarketsDock({
   view,
-  overlayHostRef,
+  overlayHost,
   onInspectCard,
   onInspectDiscard,
   onRequestClosePeer,
   externalCloseSignal,
 }: {
   readonly view: Pick<GameView, "markets" | "map" | "ships" | "seatCount" | "viewerSeat">;
-  readonly overlayHostRef: RefObject<HTMLElement | null>;
+  readonly overlayHost: HTMLElement | null;
   readonly   onInspectCard?: (target: MarketCardInspectTarget) => void;
   onInspectDiscard?: (target: MarketDiscardInspectTarget) => void;
   /** Fleet dock bumps this when a ship tab opens so the market overlay closes. */
@@ -31,10 +31,7 @@ export function TableMarketsDock({
   readonly onRequestClosePeer?: () => void;
 }) {
   const barRef = useRef<HTMLElement>(null);
-  const context = useMemo(
-    () => tableMarketsContext(view),
-    [view.map, view.ships, view.seatCount, view.viewerSeat],
-  );
+  const context = useMemo(() => tableMarketsContext(view), [view]);
   const tabs = useMemo(
     () =>
       buildMarketDockTabs(
@@ -75,11 +72,11 @@ export function TableMarketsDock({
     if (externalCloseSignal === undefined || externalCloseSignal === 0) {
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cross-dock close signal from fleet / rival overlays
     closeMarkets();
   }, [closeMarkets, externalCloseSignal]);
 
   const active = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
-  const overlayHost = overlayHostRef.current;
 
   useEffect(() => {
     if (!marketsOpen) return;
