@@ -6,7 +6,6 @@ import {
   loadTableScenario,
   readyTableScenarioIds,
   tableScenarioCatalog,
-  tableScenarioDefinition,
 } from "./scenarioRegistry";
 import { combatScenarioIds, tableScenarioIds } from "./scenarioIds";
 

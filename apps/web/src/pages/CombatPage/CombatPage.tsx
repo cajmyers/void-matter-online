@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { Button } from "../../components/Button/Button";
 import { CombatLog } from "../../components/game/CombatLog";
 import { Typography } from "../../components/Typography/Typography";
@@ -9,14 +8,16 @@ import { defaultCombatScenario } from "../../fixtures/scenarios/scenarioRegistry
 import { clearCombatEntryHandoff, readCombatEntryHandoff } from "../../view/combatEntry";
 import styles from "./CombatPage.module.css";
 
+function combatViewForPage() {
+  const handoff = readCombatEntryHandoff();
+  if (handoff) {
+    return combatViewFromHandoff(handoff);
+  }
+  return defaultCombatScenario();
+}
+
 export default function CombatPage() {
-  const combatView = useMemo(() => {
-    const handoff = readCombatEntryHandoff();
-    if (handoff) {
-      return combatViewFromHandoff(handoff);
-    }
-    return defaultCombatScenario();
-  }, []);
+  const combatView = combatViewForPage();
 
   return (
     <div className={styles.page}>
